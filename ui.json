@@ -157,22 +157,6 @@
       "background": "page_sound.png",
       "controls": [
         {
-          "param": "Attack",
-          "widget": "fader"
-        },
-        {
-          "param": "Decay",
-          "widget": "fader"
-        },
-        {
-          "param": "Sustain",
-          "widget": "fader"
-        },
-        {
-          "param": "Release",
-          "widget": "fader"
-        },
-        {
           "param": "Sound",
           "widget": "knob",
           "overlay": "menu"
@@ -187,6 +171,22 @@
         },
         {
           "param": "Volume",
+          "widget": "fader"
+        },
+        {
+          "param": "Attack",
+          "widget": "fader"
+        },
+        {
+          "param": "Decay",
+          "widget": "fader"
+        },
+        {
+          "param": "Sustain",
+          "widget": "fader"
+        },
+        {
+          "param": "Release",
           "widget": "fader"
         }
       ],

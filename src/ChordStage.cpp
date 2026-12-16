@@ -162,7 +162,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1500;
+        i.version = 1501;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;

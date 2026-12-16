@@ -29,8 +29,8 @@ VIOLET_FAINT = "339b63ff"
 PINK = "ffd77cff"
 INK = "ffece6ff"
 MUTED = "ffaaa2c4"
-BG_TOP, BG_BOT = "ff1c1038", "ff09060f"
-PANEL = "b00e0820"
+BG_TOP, BG_BOT = "ff2e1a5e", "ff140b2a"
+PANEL = "b81a1038"
 
 # Where the pictures go on their pages (free rows 3 and 4 of the 4 x 4 grid)
 ROWS34_Y, ROWS34_H = 346, 258
@@ -42,10 +42,10 @@ ZONES_X, ZONES_W = 23, 1238          # CHORDS keyboard map, full width
 def page_base():
     c = A.Canvas(A.PAGE_W, A.PAGE_H)
     c.gradient(BG_TOP, BG_BOT)
-    c.glow(260, -40, 520, "ff4a2a9a", 0.7)      # two spotlights from above
-    c.glow(1020, -40, 520, "ff6a2a8a", 0.6)
-    c.glow(640, 700, 600, "ff2a1450", 0.8)      # stage floor
-    c.vignette(0.5)
+    c.glow(260, -40, 620, "ff7444d8", 1.4)      # two spotlights from above
+    c.glow(1020, -40, 620, "ff9a44c8", 1.2)
+    c.glow(640, 700, 700, "ff4a2690", 0.9)      # stage floor
+    c.vignette(0.25)
     return c
 
 
@@ -58,7 +58,7 @@ def group_panels(c, rows, cols=range(4)):
 
 def display_frame(c, rect, title=None):
     x, y, w, h = rect
-    c.panel((x, y, w, h), radius=18, fill="ff0a0716", outline="669b63ff", width=1.5, shadow=10)
+    c.panel((x, y, w, h), radius=18, fill="ff160e30", outline="999b63ff", width=1.5, shadow=10)
     c.panel((x + 6, y + 6, w - 12, h - 12), radius=13, fill="00000000", outline="229b63ff")
     if title:
         c.heading(title, x + 16, y - 26, VIOLET, 19)
@@ -67,9 +67,9 @@ def display_frame(c, rect, title=None):
 def pages():
     # PLAY: the NOW / STEP / NEXT display across rows 1-2 (the labels themselves come from skin/make_skin.py)
     c = page_base()
-    c.panel((20, 24, 412, 286), radius=18, fill="cc0a0716", outline="559b63ff", width=1.5, shadow=10)
-    c.glow(855, 185, 330, "ff7a3ad0", 0.55)      # spotlight on NEXT
-    c.panel((446, 24, 815, 286), radius=18, fill="990a0716", outline="aa9b63ff", width=2.0, shadow=12)
+    c.panel((20, 24, 412, 286), radius=18, fill="cc160e30", outline="889b63ff", width=1.5, shadow=10)
+    c.panel((446, 24, 815, 286), radius=18, fill="40160e30", outline="dd9b63ff", width=2.0, shadow=12)
+    c.glow(855, 175, 360, "ff9a5af0", 2.6)      # spotlight on NEXT
     c.panel((452, 30, 803, 274), radius=14, fill="00000000", outline="2a9b63ff")
     group_panels(c, (2, 3))
     c.save(os.path.join(OUT, "page_play.png"))
@@ -89,8 +89,8 @@ LW, GL = 2.4, 6.0
 
 def frame_canvas(w=STRIP_W, h=ROWS34_H):
     c = A.Canvas(w, h)
-    c.gradient("ff0d0920", "ff07050f")
-    c.glow(w * 0.28, h * 0.5, 260, "ff3a1f7a", 0.8)
+    c.gradient("ff1c1240", "ff100a24")
+    c.glow(w * 0.28, h * 0.5, 300, "ff5a34b0", 0.9)
     return c
 
 
