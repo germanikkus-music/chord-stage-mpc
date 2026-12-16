@@ -3,6 +3,7 @@
   "pages": [
     {
       "name": "PLAY",
+      "background": "page_play.png",
       "controls": [
         "empty",
         "empty",
@@ -14,30 +15,29 @@
         "empty",
         {
           "param": "Step",
-          "widget": "slider"
+          "widget": "knob"
         },
         {
           "param": "Progression",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Prog File",
-          "widget": "slider"
+          "widget": "knob"
         },
         {
           "param": "Mode",
-          "widget": "slider",
-          "overlay": "menu"
+          "widget": "switch"
         },
         {
           "param": "Key",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Scale",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
@@ -52,16 +52,16 @@
     },
     {
       "name": "CHORDS",
+      "background": "page_chords.png",
       "controls": [
         {
           "param": "Split",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Upper",
-          "widget": "slider",
-          "overlay": "menu"
+          "widget": "switch"
         },
         {
           "param": "Root Bass",
@@ -69,55 +69,63 @@
         },
         {
           "param": "Chord Oct",
-          "widget": "slider"
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         {
           "param": "Bass Split",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Bass Style",
-          "widget": "slider",
-          "overlay": "menu"
+          "widget": "switch"
         },
         {
           "param": "Bass Sound",
-          "widget": "slider",
-          "overlay": "menu"
+          "widget": "switch"
         },
         {
           "param": "Bass Level",
           "widget": "fader"
         }
+      ],
+      "art": [
+        {
+          "image": "zones.png",
+          "x": 23,
+          "y": 346,
+          "w": 1238,
+          "h": 258
+        }
       ]
     },
     {
       "name": "FEEL",
+      "background": "page_feel.png",
       "controls": [
         {
           "param": "Strum",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Strum Dir",
-          "widget": "slider",
-          "overlay": "menu"
+          "widget": "switch"
         },
         {
           "param": "Arp",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Arp Rate",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
           "param": "Arp Oct",
-          "widget": "slider"
+          "widget": "knob"
         },
         {
           "param": "Arp Gate",
@@ -131,10 +139,22 @@
           "param": "Vel Sens",
           "widget": "fader"
         }
+      ],
+      "art": [
+        {
+          "image": "arp_strip.png",
+          "x": 183,
+          "y": 346,
+          "w": 918,
+          "h": 258,
+          "param": "Arp",
+          "frames": 5
+        }
       ]
     },
     {
       "name": "SOUND",
+      "background": "page_sound.png",
       "controls": [
         {
           "param": "Attack",
@@ -154,7 +174,7 @@
         },
         {
           "param": "Sound",
-          "widget": "slider",
+          "widget": "knob",
           "overlay": "menu"
         },
         {
@@ -168,6 +188,17 @@
         {
           "param": "Volume",
           "widget": "fader"
+        }
+      ],
+      "art": [
+        {
+          "image": "sound_strip.png",
+          "x": 183,
+          "y": 346,
+          "w": 918,
+          "h": 258,
+          "param": "Sound",
+          "frames": 9
         }
       ]
     }

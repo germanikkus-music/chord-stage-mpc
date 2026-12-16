@@ -59,7 +59,8 @@ def main():
     try:
         subprocess.check_call([sys.executable, os.path.join(SDK, "tools", "gen_ui.py"), "--params", params_path,
                                "--ui", os.path.join(PROJECT, "ui.json"), "--out", tmp,
-                               "--kit-cache", os.path.join(PROJECT, "build")])
+                               "--kit-cache", os.path.join(PROJECT, "build"),
+                               "--assets-dir", os.path.join(PROJECT, "assets")])
         tui_path = os.path.join(tmp, "TUI.json")
         tui = json.load(open(tui_path))
         play = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "PLAY")
