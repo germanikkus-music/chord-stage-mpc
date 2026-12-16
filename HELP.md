@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 1.5. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 1.5.1. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -162,11 +162,11 @@ The picture below the controls shows the current Arp pattern as notes on a grid.
 
 | Control | What it does |
 |---|---|
-| **Attack, Decay, Sustain, Release** | The volume shape of each note, in milliseconds (Sustain in %). A long Decay with low Sustain sounds like a piano; high Sustain holds like an organ or pad. |
 | **Sound** | The instrument (below). |
 | **Tone** | Brightness: darker to the left, brighter and with more bite to the right. |
 | **Chorus** | A gentle stereo chorus for width. |
 | **Volume** | Overall level (dB). |
+| **Attack, Decay, Sustain, Release** | The volume shape of each note, in milliseconds (Sustain in %). A long Decay with low Sustain sounds like a piano; high Sustain holds like an organ or pad. |
 
 **The sounds:**
 
