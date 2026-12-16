@@ -83,6 +83,25 @@ def pages():
         c.save(os.path.join(OUT, "page_%s.png" % name))
 
 
+
+# ---- the Restart button on PLAY (off = waiting, on = the instant it's tapped) -----------------------------------
+RESTART_W, RESTART_H = 168, 56
+
+
+def restart_button(pressed):
+    c = A.Canvas(RESTART_W, RESTART_H)
+    fill, outline, ink = ("ff9b63ff", "ffd7c2ff", "ffffffff") if pressed else ("ff2a1a52", "cc9b63ff", INK)
+    c.panel((2, 2, RESTART_W - 4, RESTART_H - 4), radius=12, fill=fill, outline=outline, width=1.5)
+    # a circular arrow
+    cx, cy, r = 32, RESTART_H / 2, 11
+    pts = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in range(-60, 241, 10)]
+    c.line(pts, ink, 2.6)
+    ex, ey = pts[0]
+    c.polygon([(ex + 6, ey - 1), (ex - 5, ey - 5), (ex - 1, ey + 6)], fill=ink)
+    c.text("RESTART", 54, RESTART_H / 2, size=21, colour=ink, weight="SemiBold", anchor="lm", spacing=1.0)
+    c.save(os.path.join(OUT, "restart_%s.png" % ("on" if pressed else "off")))
+
+
 # ---- drawing helpers ------------------------------------------------------------------------------------------
 LW, GL = 2.4, 6.0
 
@@ -284,5 +303,7 @@ if __name__ == "__main__":
     sound_strip()
     arp_strip()
     zones()
+    restart_button(False)
+    restart_button(True)
     for f in sorted(os.listdir(OUT)):
         print("wrote", os.path.join("assets", f))

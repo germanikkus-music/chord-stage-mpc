@@ -253,6 +253,13 @@ int main(int argc, char** argv)
     chord(p, 67, {55, 67, 71, 74, 77}, "G4 -> G7", "G7 > Cmaj7");
     chord(p, 72, {60, 72, 76, 79, 83}, "C5 -> Cmaj7");
     chord(p, 61, {48, 60, 64, 67, 71}, "C#4 (snaps to C) -> Cmaj7", "Cmaj7 > Dm7");
+    chord(p, 62, {50, 62, 65, 69, 72}, "D4 -> Dm7 again", "Dm7 > G7");
+    p.e->setParameter(p.e, p.idx("Restart"), 1.0f);
+    render(p, 0.1);
+    expectText("Restart -> back to step 1", p.display("Now / Next"), "- > Dm7");
+    expectText("Restart -> Step", p.display("Step"), "1/4");
+    expectText("Restart button pops back up", p.display("Restart"), "Off");
+    chord(p, 62, {50, 62, 65, 69, 72}, "after Restart: D4 -> Dm7", "Dm7 > G7");
 
     std::printf("D. Smooth voicing, Sloppy, Pop (C G Am F)\n");
     p.setText("Progression", "Pop"); p.setText("Mode", "Sloppy"); p.setText("Smooth", "On");

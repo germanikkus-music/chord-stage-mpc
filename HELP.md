@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 1.5.1. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 1.6. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -49,6 +49,7 @@ The top half shows what to play:
 | **NOW** | The chord you just played. `-` until you play one. |
 | **NEXT** (purple, big) | The chord to play next. With a progression, that's the progression's next chord. Without one, it's a suggestion of a chord that often comes next. |
 | **STEP** | Where you are in the progression, for example `4/8`. `-` with no progression. |
+| **RESTART** (button) | Tap it to go back to step 1 of the progression, for example when you've lost your place. NOW clears and NEXT shows the first chord. |
 
 The controls below:
 
@@ -230,6 +231,7 @@ On a two-octave keyboard (like the PopuPiano), keys go further with these:
 | No sound | The track's MIDI input is set to your keyboard; Volume is up; in Lock mode, other keys are silent on purpose. |
 | A key plays nothing in Lock | It isn't the next chord's root or a half step from it. Look at NEXT. |
 | A new progression file doesn't show | Reload the plugin or the project. Check the file ends in `.progression` and is in `Content/Progressions`. |
+| Lost your place in a progression | Tap **RESTART** on the PLAY page (or turn Step to 1). |
 | NOW / NEXT show `-` | Nothing played yet, or no progression and no chord yet. |
 | The screen, tile or presets look old after an update | Restart the MPC fully (power off and on). |
 | Stuck notes | Send All Notes Off, or lift the sustain pedal. |

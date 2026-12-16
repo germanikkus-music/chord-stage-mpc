@@ -2426,7 +2426,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "40 232 400 64"
+                                "bounds": "40 232 200 64"
                             }
                         },
                         {
@@ -2511,6 +2511,40 @@
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
                                 "bounds": "450 70 810 230"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "restart",
+                                "type": "Button",
+                                "data": {
+                                    "version": 2,
+                                    "onImage": "restart_on.png",
+                                    "offImage": "restart_off.png",
+                                    "buttonId": 1,
+                                    "numButtonsInGroup": 1,
+                                    "handleName": "Data",
+                                    "gestureBehaviour": "Instant"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 35"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "248 236 168 56"
                             }
                         }
                     ]

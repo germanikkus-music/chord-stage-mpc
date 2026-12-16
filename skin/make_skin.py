@@ -45,13 +45,23 @@ def label(name, kind, bounds, height, colour, style="Regular", justification="le
                        "whenVisible": "Always", "boundsType": "Absolute", "bounds": bounds}}
 
 
+def restart_button(param_handle):
+    data = {"version": 2, "onImage": "restart_on.png", "offImage": "restart_off.png", "buttonId": 1,
+            "numButtonsInGroup": 1, "handleName": "Data", "gestureBehaviour": "Instant"}
+    return {"version": 2,
+            "componentData": {"version": 1, "name": "restart", "type": "Button", "data": data},
+            "handle remapping": {"version": 1, "map": [{"key": "Data", "value": param_handle}]},
+            "bounds": {"version": 1, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show",
+                       "whenVisible": "Always", "boundsType": "Absolute", "bounds": "248 236 168 56"}}
+
+
 def main():
     params_path = os.path.join(PROJECT, "build", "params.json")
     if not os.path.isfile(params_path):
         sys.exit("build/params.json is missing: run tools/build.py once first")
     params = json.load(open(params_path))["params"]
     handle = {p["name"]: "Parameter %d" % p["index"] for p in params}
-    for need in ("Now", "Next", "Step"):
+    for need in ("Now", "Next", "Step", "Restart"):
         if need not in handle:
             sys.exit("parameter %s not found in build/params.json" % need)
 
@@ -73,11 +83,16 @@ def main():
             # The MPC draws label text at about 2/3 of font.height (Live III, OS 3.10.1), so sizes are set high
             label("now value", "Value", "40 74 400 120", 110, WHITE, "SemiBold", param_handle=handle["Now"]),
             label("step heading", "Name", "40 200 380 34", 26, MUTED, param_handle=handle["Step"], case="Upper Case"),
-            label("step value", "Value", "40 232 400 64", 44, WHITE, param_handle=handle["Step"]),
+            label("step value", "Value", "40 232 200 64", 44, WHITE, param_handle=handle["Step"]),
             label("next heading", "Name", "450 40 810 34", 26, ACCENT, "SemiBold", "horizontallyCentred verticallyCentred", param_handle=handle["Next"], case="Upper Case"),
             label("next value", "Value", "450 70 810 230", 200, ACCENT, "Bold", "horizontallyCentred verticallyCentred",
                   param_handle=handle["Next"]),   # about 130 px on screen: "A#maj9#11/C" still fits
+            # Restart: a one-button group bound to the Restart switch. Tapping sets it On; the plugin goes
+            # back to step 1 and sets it Off again, so the picture pops back. Last, so nothing covers its taps.
+            restart_button(handle["Restart"]),
         ]
+        for img in ("restart_on.png", "restart_off.png"):
+            shutil.copy(os.path.join(PROJECT, "assets", img), os.path.join(tmp, img))
         json.dump(tui, open(tui_path, "w"), indent=4)
         out = os.path.join(PROJECT, "skins")
         if os.path.isdir(out):

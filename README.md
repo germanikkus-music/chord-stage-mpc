@@ -29,14 +29,14 @@ The plugin is an instrument, so it plays its own sound. Plugins on the MPC can't
 
 | Page | Top row | Next rows |
 |---|---|---|
-| **PLAY** | Big NEXT chord, with NOW and STEP beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
+| **PLAY** | Big NEXT chord, with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
 | **CHORDS** | Split · Upper · Root Bass · Chord Oct | Bass Split · Bass Style · Bass Sound · Bass Level |
 | **FEEL** | Strum · Strum Dir · Arp · Arp Rate | Arp Oct · Arp Gate · Arp Latch · Vel Sens |
 | **SOUND** | Sound · Tone · Chorus · Volume | Attack · Decay · Sustain · Release |
 
 - **Mode.** **Chords** means every key plays its key's chord. If a progression is loaded and you play its next chord (or the one after), Step moves on. **Sloppy** means a key whose note, or the in-key note it snaps to, is the root of the next (or next-but-one) progression chord plays that chord, including chords from outside the key such as the E major in the Andalusian progression. Any other key plays its own chord in the key. **Lock** means only the next chord's root key plays (that chord). Keys pressed within 150 ms after it count as the same hand and stay silent.
 - **Near misses count.** In Sloppy and Lock, a key a half step from the next chord's root also plays it, so for `Abmin7` in F major, A, Ab and G all work. In Sloppy an exact hit wins over a near miss.
-- **Step** shows where you are (`3/8`). Turn it to jump. Pressing Play from the start of the sequence sends the progression back to step 1, and so does changing the Progression or the Key.
+- **Step** shows where you are (`3/8`). Turn it to jump. The **Restart** button under NOW goes back to step 1 at any time. Pressing Play from the start of the sequence sends the progression back to step 1, and so does changing the Progression or the Key.
 - **Split / Upper.** Keys at or above Split play the Upper zone: single notes in key (**Melody**) or chords. Off means the whole keyboard plays chords.
 - **Bass Split.** Keys below it play bass notes in key, moved down so the zone sits in bass range. **Bass Sound** is the built-in synth bass, or **Main** for the chord sound.
 - **Root Bass** adds the chord root under every chord. **Chord Oct** moves chords up or down by octaves.
@@ -133,7 +133,7 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), 84 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), 91 checks in all.
 
 ## Honest notes
 

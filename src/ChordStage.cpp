@@ -76,6 +76,7 @@ enum P
     kFile,         // 0 = none, n = the n-th .progression file in Content/Progressions (overrides Progression)
     kNow,          // read-only display: the chord you just played (big on the PLAY page)
     kNext,         // read-only display: the chord to play next (the PLAY page's centerpiece)
+    kRestart,      // one-shot button: back to step 1 of the progression (the plugin sets it back to Off)
     kNumParams
 };
 
@@ -147,6 +148,8 @@ public:
         // Display only: their value is a counter bumped whenever the text changes (see publishDisplay)
         Param pn = intParam("now", "Now", 0, 1000, 0); pn.automatable = false; addParam(pn);
         Param px = intParam("next", "Next", 0, 1000, 0); px.automatable = false; addParam(px);
+        // A button: tapping it sets On, the plugin restarts the progression and sets it back to Off
+        addParam(boolParam("restart", "Restart", false));
 
         files_ = loadProgFiles();
 
@@ -162,7 +165,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1501;
+        i.version = 1600;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -303,6 +306,14 @@ private:
         }
         prog_ = &progs_[file_ ? 0 : prog];
         if (progPos_ >= progLen()) progPos_ = 0;
+        // Restart button: back to step 1, NOW cleared, and the button pops back up
+        if (getBool(kRestart))
+        {
+            values_[kRestart]->store(0.0f, std::memory_order_relaxed);
+            notifyHostParameterChanged(kRestart);
+            progPos_ = 0; nowChord_ = Chord(); lastDegree_ = -1; prevUpper_.count = 0;
+            stepMoved_ = true; displayDirty_ = true;
+        }
         // Step turned by the user: jump there
         const int st = getInt(kStep);
         if (st != lastStepSeen_)
