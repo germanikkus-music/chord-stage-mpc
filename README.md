@@ -16,7 +16,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 
 ## Install
 
-1. Put the MPC's SD card (or a USB drive) in your computer. Or, when the MPC shares its internal drive over the network, mount it on the Mac (it appears as `NVMe`) and copy straight onto it. Copying over the share leaves hidden `._` files beside each file; remove the ones in `Presets/`, since the MPC could list them as presets.
+1. Put the MPC's SD card (or a USB drive) in your computer. Or, when the MPC shares its internal drive over the network, mount it on the Mac (it appears as `NVMe`) and copy straight onto it. Over the share, copy straight into `VST2 Plugins` (the share refuses to move folders, so copy-then-rename doesn't work). The `._` files Finder shows there are how macOS displays the share's file information; they aren't real files on the MPC. After installing or updating, restart the MPC fully.
 2. Make a folder called `VST2 Plugins` at the top of the card if it isn't there yet.
 3. Copy the whole folder `build/Germanikkus - VST - Chord Stage` into `VST2 Plugins`. You get `VST2 Plugins/Germanikkus - VST - Chord Stage/`, which holds `plugin.json`, `version.xml`, `VST/` and `Plugin Skins/`.
 4. Eject the card and put it in the MPC.
@@ -80,6 +80,8 @@ Its 13 presets are MPC preset files (`Presets/*.xpl`), made at build time from `
 - **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ
 - **Pads:** Pad Arp, Minor Pad, Syn Pad Lock, Strings Strum
 - **Synth:** Synth Keys Arp
+
+Confirmed on an MPC Live III (MPC OS 3.10.x): the factory presets and the tile show up after a **full restart** of the MPC; a plugin rescan alone kept the old, empty list. Presets you save on the MPC go in `MPC Documents/Plugin Presets/Instruments/Germanikkus - VST - Chord Stage/` (the User bank).
 
 To change or add one, edit `presets/presets.json` (values by parameter id) and rebuild. `python3 ../mpc-plugin-builder-sdk/tools/presets.py check .` checks them.
 
