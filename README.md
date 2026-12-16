@@ -16,7 +16,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 
 ## Install
 
-1. Put the MPC's SD card (or a USB drive) in your computer. Or, when the MPC shares its internal drive over the network, mount it on the Mac (it appears as `NVMe`) and copy straight onto it. Over the share, copy straight into `VST2 Plugins` (the share refuses to move folders, so copy-then-rename doesn't work). The `._` files Finder shows there are how macOS displays the share's file information; they aren't real files on the MPC. After installing or updating, restart the MPC fully.
+1. Put the MPC's SD card (or a USB drive) in your computer. Or, when the MPC shares its internal drive over the network, mount it on the Mac (it appears as `NVMe`) and copy straight onto it. Over the share, copy straight into `VST2 Plugins` (the share refuses to move folders, so copy-then-rename doesn't work). The `._` files Finder shows there are how macOS displays the share's file information; they aren't real files on the MPC. **Updating while the MPC is on:** first load an empty project (no Chord Stage track), or delete the old `VST/*.so` files before copying the new ones. Copying over the plugin file the MPC is running crashes it, and it then turns Enhancements off. Eject the share before you restart. After installing or updating, restart the MPC fully.
 2. Make a folder called `VST2 Plugins` at the top of the card if it isn't there yet.
 3. Copy the whole folder `build/Germanikkus - VST - Chord Stage` into `VST2 Plugins`. You get `VST2 Plugins/Germanikkus - VST - Chord Stage/`, which holds `plugin.json`, `version.xml`, `VST/` and `Plugin Skins/`.
 4. Eject the card and put it in the MPC.
