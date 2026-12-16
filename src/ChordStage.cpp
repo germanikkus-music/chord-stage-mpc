@@ -48,7 +48,7 @@ enum P
     kKey,          // C..B
     kScale,        // Major, Minor, ...
     kMode,         // Chords / Sloppy / Lock
-    kProg,         // preset progression
+    kProg,         // built-in progression: 0 = None, n = the n-th one of the Style (see progsByStyle_)
     kStep,         // progression position (turn it to jump; it follows as you play)
     kNowNext,      // read-only display: "Now > Next" chord names
     kSevenths,     // diatonic chords as 7ths
@@ -73,10 +73,11 @@ enum P
     kTone,         // brightness %
     kChorus,       // %
     kAttack, kDecay, kSustain, kRelease,   // amp envelope of the chord sound
-    kFile,         // 0 = none, n = the n-th .progression file in Content/Progressions (overrides Progression)
+    kFile,         // 0 = none, n = the n-th .progression file of the Style (overrides Progression)
     kNow,          // read-only display: the chord you just played (big on the PLAY page)
     kNext,         // read-only display: the chord to play next (the PLAY page's centerpiece)
     kRestart,      // one-shot button: back to step 1 of the progression (the plugin sets it back to Off)
+    kStyle,        // All / Pop / Neo Soul & R&B ...: which progressions and files Progression / Prog File offer
     kNumParams
 };
 
@@ -105,7 +106,6 @@ public:
         using namespace mpc;
         std::vector<std::string> keys(kKeyNames, kKeyNames + 12);
         std::vector<std::string> scales; for (int i = 0; i < kNumScales; ++i) scales.push_back(kScales[i].name);
-        std::vector<std::string> progs; for (int i = 0; i < kNumProgPresets; ++i) progs.push_back(kProgPresets[i].name);
         std::vector<std::string> split{"Off"}; for (int n = 36; n <= 84; ++n) split.push_back(noteLabel(n));
         std::vector<std::string> bsplit{"Off"}; for (int n = 36; n <= 72; ++n) bsplit.push_back(noteLabel(n));
 
@@ -113,7 +113,8 @@ public:
         addParam(choiceParam("key", "Key", keys, 0));
         addParam(choiceParam("scale", "Scale", scales, 0));
         addParam(choiceParam("mode", "Mode", {"Chords", "Sloppy", "Lock"}, 0));
-        addParam(choiceParam("prog", "Progression", progs, 0));
+        // A plain number, not a choice: the names it shows depend on the Style (see formatValue)
+        addParam(intParam("prog", "Progression", 0, kNumProgPresets - 1, 0));
         addParam(intParam("step", "Step", 1, kMaxSteps, 1));
         Param nn = intParam("nownext", "Now / Next", 0, 1000, 0); nn.automatable = false; addParam(nn);
         addParam(boolParam("sevenths", "7ths", false));
@@ -150,8 +151,18 @@ public:
         Param px = intParam("next", "Next", 0, 1000, 0); px.automatable = false; addParam(px);
         // A button: tapping it sets On, the plugin restarts the progression and sets it back to Off
         addParam(boolParam("restart", "Restart", false));
+        // Set by the presets: "Keys - Neo Soul Lock" offers only Neo Soul & R&B progressions and files
+        addParam(choiceParam("style", "Style", std::vector<std::string>(kStyleNames, kStyleNames + kNumStyles), 0));
 
         files_ = loadProgFiles();
+        for (int st = 0; st < kNumStyles; ++st)
+        {
+            progsByStyle_[st].push_back(0);   // None first
+            for (int i = 1; i < kNumProgPresets; ++i)
+                if (st == stAll || (kProgPresets[i].styles & S(st))) progsByStyle_[st].push_back(i);
+            for (int i = 0; i < (int)files_.size(); ++i)
+                if (st == stAll || (fileStyles(files_[(size_t)i].title) & S(st))) filesByStyle_[st].push_back(i);
+        }
 
         for (int i = 0; i < kNumProgPresets; ++i) progs_[i] = parseProgression(kProgPresets[i].text);
         mpc::dsp::WavetableSine warm; (void)warm;   // builds the shared sine table off the audio thread
@@ -165,7 +176,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1600;
+        i.version = 1700;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -205,9 +216,18 @@ public:
         if (index == kFile)
         {
             const int i = (int)std::lround(plain);
+            const int f = fileFor(styleNow(), i);
             if (i <= 0) out = "None";
-            else if (i <= (int)files_.size()) { out = files_[(size_t)i - 1].title; if (out.size() > 20) out = out.substr(0, 20); }
+            else if (f >= 0) { out = files_[(size_t)f].title; if (out.size() > 20) out = out.substr(0, 20); }
             else out = "Empty " + std::to_string(i);   // distinct text: keeps the build tools from treating it as a list
+            return true;
+        }
+        if (index == kProg)
+        {
+            const int i = (int)std::lround(plain);
+            const auto& list = progsByStyle_[styleNow()];
+            if (i < (int)list.size()) out = kProgPresets[list[(size_t)i]].name;
+            else out = "- " + std::to_string(i);       // past the Style's last one: plays nothing (None)
             return true;
         }
         if (index == kStep)
@@ -223,15 +243,16 @@ public:
     // The selected file is saved by name, so adding files later does not change which one a project uses
     void saveExtraState(std::vector<uint8_t>& out) override
     {
-        const int i = (int)std::lround(get(kFile));
-        if (i >= 1 && i <= (int)files_.size()) out.assign(files_[(size_t)i - 1].title.begin(), files_[(size_t)i - 1].title.end());
+        const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+        if (f >= 0) out.assign(files_[(size_t)f].title.begin(), files_[(size_t)f].title.end());
     }
     void loadExtraState(const uint8_t* data, size_t size) override
     {
         const std::string title(reinterpret_cast<const char*>(data), size);
         if (title.empty()) return;
-        int found = 0;
-        for (size_t i = 0; i < files_.size(); ++i) if (files_[i].title == title) found = (int)i + 1;
+        int found = 0;   // the parameters (Style included) are already loaded
+        const auto& list = filesByStyle_[styleNow()];
+        for (size_t i = 0; i < list.size(); ++i) if (files_[(size_t)list[i]].title == title) found = (int)i + 1;
         if (found != (int)std::lround(get(kFile))) set(kFile, (float)found);   // a file that is gone falls back to None
     }
 
@@ -278,11 +299,13 @@ private:
     {
         (void)ctx;
         key_.root = getInt(kKey); key_.scale = mpc::clamp(getInt(kScale), 0, kNumScales - 1);
-        int prog = mpc::clamp(getInt(kProg), 0, kNumProgPresets - 1);
-        // A progression file overrides the preset. Picking one sets Key and Scale to the file's
+        const int style = styleNow();
+        const auto& plist = progsByStyle_[style];
+        const int pi = getInt(kProg);
+        int prog = pi < (int)plist.size() ? plist[(size_t)pi] : 0;
+        // A progression file overrides the progression. Picking one sets Key and Scale to the file's
         // (not after a project load: the saved Key / Scale win then).
-        const int fi = (int)std::lround(get(kFile)) - 1;
-        const int file = (fi >= 0 && fi < (int)files_.size()) ? fi : -1;
+        const int file = fileFor(style, (int)std::lround(get(kFile)));
         if (file != cacheFile_)
         {
             if (file >= 0 && !justReset_)
@@ -331,6 +354,14 @@ private:
         EnvSettings e; e.a = get(kAttack); e.d = get(kDecay); e.s = get(kSustain) * 0.01f; e.r = get(kRelease);
         if (e.a != engine_.envSet.a || e.d != engine_.envSet.d || e.s != engine_.envSet.s || e.r != engine_.envSet.r)
         { engine_.envSet = e; engine_.envChanged(); }
+    }
+
+    int styleNow() const { return mpc::clamp(getInt(kStyle), 0, kNumStyles - 1); }
+    // The file (index into files_) at Prog File position i of a style, or -1 for None / past the end
+    int fileFor(int style, int i) const
+    {
+        const auto& list = filesByStyle_[style];
+        return (i >= 1 && i <= (int)list.size()) ? list[(size_t)i - 1] : -1;
     }
 
     // ------------------------------------------------------------------ MIDI
@@ -680,6 +711,8 @@ private:
     Progression progs_[kNumProgPresets];
     const Progression* prog_ = &progs_[0];
     std::vector<ProgFile> files_;            // loaded once in the constructor, read-only afterwards
+    std::vector<int> progsByStyle_[kNumStyles];   // per Style: kProgPresets indexes, None first (constructor only)
+    std::vector<int> filesByStyle_[kNumStyles];   // per Style: files_ indexes
     const ProgFile* file_ = nullptr;
     int cacheFile_ = -2; bool justReset_ = true;
     Key key_;

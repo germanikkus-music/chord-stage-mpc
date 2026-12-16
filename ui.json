@@ -19,8 +19,7 @@
         },
         {
           "param": "Progression",
-          "widget": "knob",
-          "overlay": "menu"
+          "widget": "knob"
         },
         {
           "param": "Prog File",

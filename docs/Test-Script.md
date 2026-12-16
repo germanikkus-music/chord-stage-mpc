@@ -2,13 +2,13 @@
 
 A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
 
-This script is for version 1.6. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+This script is for version 1.7. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
 
 **Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
 
 **Note names.** Chord Stage calls middle C **C4**; the MPC may call it C3.
 
-**Starting point for every section:** load the preset **Keys → EP Chords** (Preset menu at the top), unless the section says otherwise. That resets everything: Key C, Scale Major, Mode Chords, Progression None, Smooth On, 7ths Off, Root Bass On, Split and Bass Split Off, Strum and Arp Off, sound E.Piano.
+**Starting point for every section:** load the preset **Keys → EP Chords** (Preset menu at the top), unless the section says otherwise. That resets everything: Key C, Scale Major, Mode Chords, Progression None, Smooth On, 7ths Off, Root Bass On, Split and Bass Split Off, Strum and Arp Off, sound E.Piano, STYLE **All** (bottom of the NEXT panel), so Progression and Prog File offer everything.
 
 ## A. Install and the MPC side
 
@@ -89,6 +89,18 @@ Setup: EP Chords. Your progression files must be in `VST2 Plugins/Germanikkus - 
 | E6 | Turn Prog File back to **None**. | The **Progression** setting is back in charge. | ☐ |
 | E7 | Pick a file, save the project, load another project, then reload this one. | The same file is still picked (remembered by name). | ☐ |
 
+**Styles.** Each preset's style decides what the Progression and Prog File dials offer. It shows at the bottom of the NEXT panel.
+
+| # | Do | You should see | OK |
+|---|---|---|---|
+| E8 | Load **Keys → Neo Soul Lock**. | STYLE **Neo Soul & R&B**. Progression **Neo Soul**. | ☐ |
+| E9 | Turn **Progression** all the way down, then up one step at a time. | None, Jazz ii-V, Turnaround, Neo Soul, R&B 9ths, then `- 5` and higher (past the end: nothing). | ☐ |
+| E10 | Turn **Prog File** up from None. | Only Bb Blues Jazz, Big Soul, Jazzos, Neo Classy, Neo Funk, R&B 1–6 and Rnb Soul, then `Empty …`. No Lo-fi, Trap or Pop files. | ☐ |
+| E11 | Load **Keys → Lo-fi Keys** and turn Prog File. | STYLE **Lo-fi & Hip Hop**. Only the Hip Hop and Lo-fi files. | ☐ |
+| E12 | Load **Keys → Other Music** and turn Prog File. | STYLE **Other**. Only the files with no genre in their name: Aminty, Candy, Chordy, Chunk, Falla, Fluff, Glassy, Gooveen, Gymnopedie No 1, Izm, Low Cee, Maak, Matazz, Sugga, Tense, Zoon. Progression offers only None. | ☐ |
+| E13 | Load **Keys → EP Chords** and turn Prog File. | STYLE **All**. All your files again. | ☐ |
+| E14 | In Neo Soul Lock, pick **R&B 2**, save the project, load another project, then reload this one. | STYLE Neo Soul & R&B, Prog File R&B 2. | ☐ |
+
 ## F. CHORDS page: Upper zone, Root Bass, Chord Oct
 
 Setup: EP Chords, **CHORDS** tab.
@@ -154,23 +166,28 @@ Setup: EP Chords, **SOUND** tab. Play a few chords after each change.
 
 ## J. Presets
 
-Load each preset from the **Preset** menu (or the Sounds tile), check the settings it shows, then play a few chords. It loads with Key C (Minor Pad: A minor).
+Load each preset from the **Preset** menu (or the Sounds tile), check the settings it shows, then play a few chords. It loads with Key C unless the table says otherwise. Each one shows its STYLE at the bottom of the NEXT panel.
 
 | # | Preset | Check the settings | Play it | OK |
 |---|---|---|---|---|
-| J1 | Keys → EP Chords | Chords mode, Progression None, E.Piano | Any keys play chords | ☐ |
-| J2 | Keys → Sloppy Pop | Sloppy, Pop | C G Am F as in section D | ☐ |
-| J3 | Keys → Neo Soul Lock | Lock, Neo Soul, 7ths On, Strum 1/64 | NEXT **Fmaj7**: F, E, D, C keys (Fmaj7 Em7 Dm7 Cmaj7) | ☐ |
-| J4 | Keys → Blues Lock | Lock, Blues 12, Bass Split C3, Octave | C7 ×4, F7 ×2, C7 ×2, G7 F7 C7 G7. If your keys are all above C3, there's no bass zone; that's expected. | ☐ |
-| J5 | Keys → Soft Piano | Piano, long decay | Soft piano that fades | ☐ |
-| J6 | Keys → Wurli Soul | Sloppy, Neo Soul, Wurli | Fmaj7 Em7 Dm7 Cmaj7 | ☐ |
-| J7 | Keys → Bell Ballad | Sloppy, Royal Road, Bell EP, Strum 1/32T | Fmaj7 G7 Em7 Am7, rolled | ☐ |
-| J8 | Keys → Gospel Organ | Sloppy, Gospel, Organ, Bass Split C3 | C C7 F Fm C Am Dm7 G7 (bass zone only if your keys reach below C3) | ☐ |
-| J9 | Pads → Pad Arp | Pad, Arp Up, 2 octaves, Latch On, 7ths On | The arp keeps going after you let go | ☐ |
-| J10 | Pads → Minor Pad | A minor, Sloppy, Minor Pop, Pad | Am F C G | ☐ |
-| J11 | Pads → Syn Pad Lock | Lock, R&B 9ths, Syn Pad | Dm9 G9 Cmaj9 Am9 | ☐ |
-| J12 | Pads → Strings Strum | Sloppy, Canon, Strings, Strum 1/32 | C G Am Em F C F G | ☐ |
-| J13 | Synth → Synth Keys Arp | Syn Keys, Arp Up, Latch On, 7ths On | Plucky latched arp | ☐ |
+| J1 | Keys → EP Chords | STYLE All; Chords mode, Progression None, E.Piano | Any keys play chords | ☐ |
+| J2 | Keys → Sloppy Pop | STYLE Pop; Sloppy, Pop | C G Am F as in section D | ☐ |
+| J3 | Keys → Neo Soul Lock | STYLE Neo Soul & R&B; Lock, Neo Soul, 7ths On, Strum 1/64 | NEXT **Fmaj7**: F, E, D, C keys (Fmaj7 Em7 Dm7 Cmaj7) | ☐ |
+| J4 | Keys → Blues Lock | STYLE Blues & Gospel; Lock, Blues 12, Bass Split C3, Octave | C7 ×4, F7 ×2, C7 ×2, G7 F7 C7 G7. If your keys are all above C3, there's no bass zone; that's expected. | ☐ |
+| J5 | Keys → Soft Piano | STYLE All; Piano, long decay | Soft piano that fades | ☐ |
+| J6 | Keys → Wurli Soul | STYLE Neo Soul & R&B; Sloppy, Neo Soul, Wurli | Fmaj7 Em7 Dm7 Cmaj7 | ☐ |
+| J7 | Keys → Bell Ballad | STYLE Pop; Sloppy, Royal Road, Bell EP, Strum 1/32T | Fmaj7 G7 Em7 Am7, rolled | ☐ |
+| J8 | Keys → Gospel Organ | STYLE Blues & Gospel; Sloppy, Gospel, Organ, Bass Split C3 | C C7 F Fm C Am Dm7 G7 (bass zone only if your keys reach below C3) | ☐ |
+| J9 | Pads → Pad Arp | STYLE All; Pad, Arp Up, 2 octaves, Latch On, 7ths On | The arp keeps going after you let go | ☐ |
+| J10 | Pads → Minor Pad | STYLE Trap & Minor; A minor, Sloppy, Minor Pop, Pad | Am F C G | ☐ |
+| J11 | Pads → Syn Pad Lock | STYLE Neo Soul & R&B; Lock, R&B 9ths, Syn Pad | Dm9 G9 Cmaj9 Am9 | ☐ |
+| J12 | Pads → Strings Strum | STYLE Pop; Sloppy, Canon, Strings, Strum 1/32 | C G Am Em F C F G | ☐ |
+| J13 | Synth → Synth Keys Arp | STYLE All; Syn Keys, Arp Up, Latch On, 7ths On | Plucky latched arp | ☐ |
+| J16 | Keys → Lo-fi Keys | STYLE Lo-fi & Hip Hop; Sloppy, Turnaround, 7ths On, E.Piano | Cmaj7 Am7 Dm7 G7, lightly rolled | ☐ |
+| J17 | Keys → Trap Bells | STYLE Trap & Minor; F minor, Sloppy, Dark Minor, Bell EP | Fm Bbm Db C | ☐ |
+| J18 | Synth → House Stabs | STYLE House & EDM; A minor, Sloppy, Minor Pop, 7ths On, Syn Keys | Short stabs: Am7 Fmaj7 Cmaj7 G7 | ☐ |
+| J19 | Keys → Reggaeton Keys | STYLE Reggaeton & Latin; A minor, Sloppy, Minor Pop, Piano | Am F C G | ☐ |
+| J20 | Keys → Other Music | STYLE Other; Sloppy, Progression None | Chords per key until you pick a Prog File (E12) | ☐ |
 
 | # | Do | You should see | OK |
 |---|---|---|---|

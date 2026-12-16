@@ -355,6 +355,58 @@ int main(int argc, char** argv)
     expectText("Gymnopedie sets Key", p.display("Key"), "D");
     chord(p, 67, {43, 59, 62, 66}, "Gymnopedie G3 -> Gmaj7 as written", "Gmaj7 > Dmaj7");
 
+    std::printf("H2. Style: the preset's style decides what Progression and Prog File offer\n");
+    {
+        auto atSlot = [&p](const char* name, int i, float steps) {
+            p.e->setParameter(p.e, p.idx(name), (float)i / steps); return p.display(name); };
+        p.setText("Prog File", "None");
+        expectText("Style starts at All", p.display("Style"), "All");
+        expectText("All: Progression 7", atSlot("Progression", 7, 15.0f), "Neo Soul");
+        expectText("All: file 2", atSlot("Prog File", 2, 100.0f), "R&B Test");
+        p.setText("Style", "Neo Soul & R&B");
+        expectText("Neo Soul: Progression 1", atSlot("Progression", 1, 15.0f), "Jazz ii-V");
+        expectText("Neo Soul: Progression 3", atSlot("Progression", 3, 15.0f), "Neo Soul");
+        expectText("Neo Soul: Progression 4 (last)", atSlot("Progression", 4, 15.0f), "R&B 9ths");
+        expectText("Neo Soul: past the last", atSlot("Progression", 5, 15.0f), "- 5");
+        expectText("Neo Soul: file 1 is the R&B file", atSlot("Prog File", 1, 100.0f), "R&B Test");
+        expectText("Neo Soul: no file 2", atSlot("Prog File", 2, 100.0f), "Empty 2");
+        p.setText("Style", "Blues & Gospel");
+        expectText("Blues: Progression 3", atSlot("Progression", 3, 15.0f), "Blues 12");
+        expectText("Blues: no files", atSlot("Prog File", 1, 100.0f), "Empty 1");
+        p.setText("Style", "Other");
+        expectText("Other: file 1", atSlot("Prog File", 1, 100.0f), "Gymnopedie No 1");
+        expectText("Other: file 2", atSlot("Prog File", 2, 100.0f), "Test Eb");
+        expectText("Other: only None", atSlot("Progression", 1, 15.0f), "- 1");
+        // Neo Soul Lock preset: Style Neo Soul & R&B, Progression 3, Lock
+        p.setText("Prog File", "None");
+        p.setText("Style", "Neo Soul & R&B"); p.setText("Progression", "Neo Soul"); p.setText("Mode", "Lock");
+        p.setText("Key", "C"); p.setText("Scale", "Major"); p.setText("7ths", "On");
+        render(p, 0.05);
+        expectText("Neo Soul plays its own chords", p.display("Now / Next"), "- > Fmaj7");
+        p.setText("Prog File", "R&B Test");
+        render(p, 0.05);
+        expectText("the style's file plays", p.display("Now / Next"), "- > Ebmaj7");
+        {
+            void* chunk = nullptr; const VstIntPtr n = p.d(effGetChunk, 0, 0, &chunk);
+            std::vector<char> saved((char*)chunk, (char*)chunk + n);
+            p.setText("Style", "All"); p.setText("Prog File", "None");
+            p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data());
+            expectText("project reload keeps the style", p.display("Style"), "Neo Soul & R&B");
+            expectText("and the style's file", p.display("Prog File"), "R&B Test");
+            render(p, 0.05);
+        }
+        // Trap Bells and House Stabs: their first chords as the test script lists them
+        p.setText("Prog File", "None"); p.setText("Mode", "Sloppy");
+        p.setText("Style", "Trap & Minor"); p.setText("Key", "F"); p.setText("Scale", "Minor"); p.setText("7ths", "Off");
+        p.setText("Progression", "Dark Minor"); render(p, 0.05);
+        expectText("Trap Bells starts on Fm", p.display("Now / Next"), "- > Fm");
+        p.setText("Style", "House & EDM"); p.setText("Key", "A"); p.setText("7ths", "On");
+        p.setText("Progression", "Minor Pop"); render(p, 0.05);
+        expectText("House Stabs starts on Am7", p.display("Now / Next"), "- > Am7");
+        p.setText("Key", "C"); p.setText("Scale", "Major");
+        p.setText("Prog File", "None"); p.setText("Style", "All"); p.setText("Progression", "None"); p.setText("7ths", "Off");
+    }
+
     std::printf("I. Every sound: C Am F G with the normal settings (also written to the sounds demo WAV)\n");
     p.setText("Prog File", "None"); p.setText("Mode", "Chords"); p.setText("Key", "C"); p.setText("Scale", "Major");
     p.setText("Tone", "50"); p.setText("Chorus", "30"); p.setText("Vel Sens", "70");

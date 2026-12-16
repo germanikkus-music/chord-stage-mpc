@@ -4,7 +4,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 
 - **Key + scale correction.** Wrong notes snap to the nearest note in the key (ties go down).
 - **One key = one chord.** Each key plays the diatonic triad (or 7th) on its scale degree.
-- **Progressions.** Pick one of 15 presets. **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
+- **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
 - **Smooth voicing.** Each chord takes the inversion closest to the last one, like the web app's voice leading.
 - **Strum and Arp** follow the MPC tempo. While the transport plays, arp steps land on the MPC's grid.
 - **Bass zone** on the far left (single notes, octaves or root + 5th), kept in key.
@@ -31,7 +31,7 @@ The plugin is an instrument, so it plays its own sound. Plugins on the MPC can't
 
 | Page | Top row | Next rows |
 |---|---|---|
-| **PLAY** | Big NEXT chord, with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
+| **PLAY** | Big NEXT chord (with the preset's STYLE under it), with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
 | **CHORDS** | Split · Upper · Root Bass · Chord Oct | Bass Split · Bass Style · Bass Sound · Bass Level |
 | **FEEL** | Strum · Strum Dir · Arp · Arp Rate | Arp Oct · Arp Gate · Arp Latch · Vel Sens |
 | **SOUND** | Sound · Tone · Chorus · Volume | Attack · Decay · Sustain · Release |
@@ -53,7 +53,7 @@ Put `.progression` files (the MPC's own chord progression files, the same ones t
 
 `VST2 Plugins/Germanikkus - VST - Chord Stage/Content/Progressions/`
 
-- **Prog File** (bottom row of PLAY) picks one. It shows the file name, sorted A–Z, and **None** goes back to the Progression presets. While a file is picked, it replaces the Progression preset.
+- **Prog File** (bottom row of PLAY) picks one. It shows the file name, sorted A–Z, and **None** goes back to the Progression presets. While a file is picked, it replaces the Progression preset. Only files of the preset's **Style** show: a file's style comes from words in its name (`R&B 3`, `Lo-fi 2`, `Deep House 1`); names with none of them are **Other**. See HELP.md section 5 for the full table.
 - Picking a file sets **Key** and **Scale** to the file's. A file with no scale ("Chromatic") gets Major or Minor, whichever fits more of its notes.
 - Each chord plays the **exact notes in the file**: Smooth, Root Bass and 7ths don't change them, but Chord Oct, Strum and Arp still apply. Sloppy and Lock find the chord by the root in its name, so `G#/C` plays from an Ab key. Names are respelled for the key, so in Eb, `D#maj7` shows as `Ebmaj7`.
 - Files are read when the plugin loads. After adding or removing files, reload the plugin (or the project) to see them.
@@ -78,10 +78,12 @@ python3 tools/midi2progression.py ~/MPC/Splice_Genre_Progressions --out converte
 
 Chord Stage has a tile in the MPC's **Sounds → Plugins** grid and an icon on the **Track Edit** button, like the MPC's own instruments. The art is drawn by `skin/make_tile_art.py`, and the SDK's `make_tile.py` turns it into `browser_images/`.
 
-Its 13 presets are MPC preset files (`Presets/*.xpl`), made at build time from `presets/presets.json`, in three folders:
-- **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ
+Its 18 presets are MPC preset files (`Presets/*.xpl`), made at build time from `presets/presets.json`, in three folders:
+- **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ, Lo-fi Keys, Trap Bells, Reggaeton Keys, Other Music
 - **Pads:** Pad Arp, Minor Pad, Syn Pad Lock, Strings Strum
-- **Synth:** Synth Keys Arp
+- **Synth:** Synth Keys Arp, House Stabs
+
+**Every preset sets a Style** (the `style` parameter). The style decides which progressions and files the Progression and Prog File dials offer, so "Neo Soul Lock" only offers Neo Soul & R&B material. The sound-only presets use **All**. In `presets.json`, `prog` is the progression's position *within the style's list* (0 = None), not its position in the full list; the styles' lists are `kProgPresets` in `src/theory.h`, and the test checks the main ones.
 
 Confirmed on an MPC Live III (MPC OS 3.10.x): the factory presets and the tile show up after a **full restart** of the MPC; a plugin rescan alone kept the old, empty list. Presets you save on the MPC go in `MPC Documents/Plugin Presets/Instruments/Germanikkus - VST - Chord Stage/` (the User bank).
 
@@ -135,7 +137,7 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), 91 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. 111 checks in all.
 
 ## Honest notes
 

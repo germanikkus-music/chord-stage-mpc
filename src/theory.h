@@ -14,6 +14,7 @@
 #ifndef CHORD_STAGE_THEORY_H
 #define CHORD_STAGE_THEORY_H
 
+#include <cctype>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -169,27 +170,57 @@ struct Key
 // b / # count from the major scale; suffixes 7, maj7, 9, maj9, dim, ø, +).
 // A plain numeral that matches the key's own triad follows the 7ths switch.
 // ---------------------------------------------------------------------------
-struct ProgPreset { const char* name; const char* text; };
+// Styles: a preset's Style decides which progressions and progression files the PLAY page's
+// Progression and Prog File dials offer. All = everything; Other = files that fit no style.
+// Order is permanent (saved in projects and presets): add new styles at the end.
+enum StyleId { stAll = 0, stPop, stSoul, stBlues, stLofi, stTrap, stHouse, stLatin, stOther, kNumStyles };
+static const char* const kStyleNames[kNumStyles] = {
+    "All", "Pop", "Neo Soul & R&B", "Blues & Gospel", "Lo-fi & Hip Hop", "Trap & Minor", "House & EDM",
+    "Reggaeton & Latin", "Other"};
+constexpr unsigned S(int s) { return 1u << s; }
+
+struct ProgPreset { const char* name; const char* text; unsigned styles; };
 static const ProgPreset kProgPresets[] = {
-    {"None",       ""},
-    {"Pop",        "I V vi IV"},
-    {"Doo-Wop",    "I vi IV V"},
-    {"Sad Pop",    "vi IV I V"},
-    {"Canon",      "I V vi iii IV I IV V"},
-    {"Jazz ii-V",  "ii7 V7 Imaj7 Imaj7"},
-    {"Turnaround", "Imaj7 vi7 ii7 V7"},
-    {"Neo Soul",   "IVmaj7 iii7 ii7 Imaj7"},
-    {"R&B 9ths",   "ii9 V9 Imaj9 vi9"},
-    {"Royal Road", "IVmaj7 V7 iii7 vi7"},
-    {"Gospel",     "I I7 IV iv I vi ii7 V7"},
-    {"Blues 12",   "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"},
-    {"Minor Pop",  "i bVI bIII bVII"},
-    {"Andalusian", "i bVII bVI V"},
-    {"Dark Minor", "i iv bVI V"},
-    {"Rock bVII",  "I bVII IV I"},
+    {"None",       "",                     0},
+    {"Pop",        "I V vi IV",            S(stPop) | S(stHouse)},
+    {"Doo-Wop",    "I vi IV V",            S(stPop)},
+    {"Sad Pop",    "vi IV I V",            S(stPop) | S(stHouse) | S(stLatin)},
+    {"Canon",      "I V vi iii IV I IV V", S(stPop)},
+    {"Jazz ii-V",  "ii7 V7 Imaj7 Imaj7",   S(stSoul) | S(stLofi)},
+    {"Turnaround", "Imaj7 vi7 ii7 V7",     S(stSoul) | S(stBlues) | S(stLofi)},
+    {"Neo Soul",   "IVmaj7 iii7 ii7 Imaj7", S(stSoul) | S(stLofi)},
+    {"R&B 9ths",   "ii9 V9 Imaj9 vi9",     S(stSoul) | S(stLofi)},
+    {"Royal Road", "IVmaj7 V7 iii7 vi7",   S(stPop) | S(stLofi)},
+    {"Gospel",     "I I7 IV iv I vi ii7 V7", S(stBlues)},
+    {"Blues 12",   "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", S(stBlues)},
+    {"Minor Pop",  "i bVI bIII bVII",      S(stTrap) | S(stHouse) | S(stLatin)},
+    {"Andalusian", "i bVII bVI V",         S(stTrap) | S(stLatin)},
+    {"Dark Minor", "i iv bVI V",           S(stTrap)},
+    {"Rock bVII",  "I bVII IV I",          S(stPop)},
 };
 constexpr int kNumProgPresets = (int)(sizeof(kProgPresets) / sizeof(kProgPresets[0]));
 constexpr int kMaxSteps = 32;
+
+// The styles a progression file belongs to, from words in its name (case ignored):
+// "R&B 3", "Lo-fi 2", "Deep House 1", "Bb Blues Jazz"... A name with none of the words is Other.
+inline unsigned fileStyles(const std::string& title)
+{
+    std::string t = title;
+    for (char& c : t) c = (char)std::tolower((unsigned char)c);
+    struct W { const char* word; int style; };
+    static const W words[] = {
+        {"pop", stPop}, {"ballad", stPop},
+        {"r&b", stSoul}, {"rnb", stSoul}, {"soul", stSoul}, {"neo", stSoul}, {"jazz", stSoul}, {"funk", stSoul},
+        {"blues", stBlues}, {"gospel", stBlues},
+        {"lo-fi", stLofi}, {"lofi", stLofi}, {"lo fi", stLofi}, {"hip hop", stLofi}, {"hiphop", stLofi}, {"boom bap", stLofi},
+        {"trap", stTrap}, {"drill", stTrap}, {"minor", stTrap}, {"dark", stTrap},
+        {"house", stHouse}, {"edm", stHouse}, {"future bass", stHouse}, {"techno", stHouse}, {"trance", stHouse}, {"dance", stHouse},
+        {"reggaeton", stLatin}, {"latin", stLatin}, {"dembow", stLatin}, {"salsa", stLatin}, {"bossa", stLatin},
+    };
+    unsigned m = 0;
+    for (const W& w : words) if (t.find(w.word) != std::string::npos) m |= S(w.style);
+    return m ? m : S(stOther);
+}
 
 // One step of a progression, relative to the key root
 struct ProgStep

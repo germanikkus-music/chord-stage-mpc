@@ -10,8 +10,9 @@
       "name": "Sloppy Pop",
       "values": {
         "mode": "Sloppy",
-        "prog": "Pop",
-        "chorus": 40.0
+        "prog": 1,
+        "chorus": 40.0,
+        "style": "Pop"
       }
     },
     {
@@ -19,11 +20,12 @@
       "name": "Neo Soul Lock",
       "values": {
         "mode": "Lock",
-        "prog": "Neo Soul",
+        "prog": 3,
         "sevenths": true,
         "strum": "1/64",
         "tone": 40.0,
-        "chorus": 50.0
+        "chorus": 50.0,
+        "style": "Neo Soul & R&B"
       }
     },
     {
@@ -31,10 +33,11 @@
       "name": "Blues Lock",
       "values": {
         "mode": "Lock",
-        "prog": "Blues 12",
+        "prog": 3,
         "basssplit": "C3",
         "bassstyle": "Octave",
-        "tone": 60.0
+        "tone": 60.0,
+        "style": "Blues & Gospel"
       }
     },
     {
@@ -54,14 +57,15 @@
       "name": "Wurli Soul",
       "values": {
         "mode": "Sloppy",
-        "prog": "Neo Soul",
+        "prog": 3,
         "sevenths": true,
         "sound": "Wurli",
         "tone": 55.0,
         "chorus": 35.0,
         "decay": 3000.0,
         "sustain": 35.0,
-        "release": 300.0
+        "release": 300.0,
+        "style": "Neo Soul & R&B"
       }
     },
     {
@@ -69,13 +73,14 @@
       "name": "Bell Ballad",
       "values": {
         "mode": "Sloppy",
-        "prog": "Royal Road",
+        "prog": 5,
         "strum": "1/32T",
         "sound": "Bell EP",
         "chorus": 55.0,
         "decay": 4000.0,
         "sustain": 25.0,
-        "release": 900.0
+        "release": 900.0,
+        "style": "Pop"
       }
     },
     {
@@ -83,14 +88,15 @@
       "name": "Gospel Organ",
       "values": {
         "mode": "Sloppy",
-        "prog": "Gospel",
+        "prog": 2,
         "basssplit": "C3",
         "sound": "Organ",
         "tone": 55.0,
         "chorus": 55.0,
         "decay": 200.0,
         "sustain": 100.0,
-        "release": 90.0
+        "release": 90.0,
+        "style": "Blues & Gospel"
       }
     },
     {
@@ -116,14 +122,15 @@
         "key": "A",
         "scale": "Minor",
         "mode": "Sloppy",
-        "prog": "Minor Pop",
+        "prog": 1,
         "sound": "Pad",
         "tone": 35.0,
         "chorus": 70.0,
         "attack": 120.0,
         "decay": 2000.0,
         "sustain": 90.0,
-        "release": 1500.0
+        "release": 1500.0,
+        "style": "Trap & Minor"
       }
     },
     {
@@ -131,14 +138,15 @@
       "name": "Syn Pad Lock",
       "values": {
         "mode": "Lock",
-        "prog": "R&B 9ths",
+        "prog": 4,
         "sound": "Syn Pad",
         "tone": 45.0,
         "chorus": 60.0,
         "attack": 40.0,
         "decay": 3000.0,
         "sustain": 90.0,
-        "release": 1600.0
+        "release": 1600.0,
+        "style": "Neo Soul & R&B"
       }
     },
     {
@@ -146,14 +154,15 @@
       "name": "Strings Strum",
       "values": {
         "mode": "Sloppy",
-        "prog": "Canon",
+        "prog": 4,
         "strum": "1/32",
         "sound": "Strings",
         "chorus": 45.0,
         "attack": 60.0,
         "decay": 1200.0,
         "sustain": 85.0,
-        "release": 700.0
+        "release": 700.0,
+        "style": "Pop"
       }
     },
     {
@@ -169,6 +178,84 @@
         "decay": 600.0,
         "sustain": 45.0,
         "release": 250.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Lo-fi Keys",
+      "values": {
+        "mode": "Sloppy",
+        "prog": 2,
+        "sevenths": true,
+        "strum": "1/64",
+        "sound": "E.Piano",
+        "tone": 30.0,
+        "chorus": 55.0,
+        "decay": 3000.0,
+        "sustain": 35.0,
+        "release": 450.0,
+        "style": "Lo-fi & Hip Hop"
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Trap Bells",
+      "values": {
+        "key": "F",
+        "scale": "Minor",
+        "mode": "Sloppy",
+        "prog": 3,
+        "sound": "Bell EP",
+        "tone": 55.0,
+        "chorus": 45.0,
+        "decay": 2500.0,
+        "sustain": 20.0,
+        "release": 700.0,
+        "style": "Trap & Minor"
+      }
+    },
+    {
+      "folder": "Synth",
+      "name": "House Stabs",
+      "values": {
+        "key": "A",
+        "scale": "Minor",
+        "mode": "Sloppy",
+        "prog": 3,
+        "sevenths": true,
+        "sound": "Syn Keys",
+        "tone": 60.0,
+        "chorus": 30.0,
+        "attack": 2.0,
+        "decay": 350.0,
+        "sustain": 10.0,
+        "release": 150.0,
+        "style": "House & EDM"
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Reggaeton Keys",
+      "values": {
+        "key": "A",
+        "scale": "Minor",
+        "mode": "Sloppy",
+        "prog": 2,
+        "sound": "Piano",
+        "tone": 55.0,
+        "chorus": 20.0,
+        "decay": 2500.0,
+        "sustain": 25.0,
+        "release": 300.0,
+        "style": "Reggaeton & Latin"
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Other Music",
+      "values": {
+        "mode": "Sloppy",
+        "style": "Other"
       }
     }
   ]
