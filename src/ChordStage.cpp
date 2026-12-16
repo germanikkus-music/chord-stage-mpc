@@ -153,7 +153,7 @@ public:
         for (int i = 0; i < kNumProgPresets; ++i) progs_[i] = parseProgression(kProgPresets[i].text);
         mpc::dsp::WavetableSine warm; (void)warm;   // builds the shared sine table off the audio thread
 
-        addPrograms();
+        // Presets are MPC preset files (presets/presets.json -> Presets/*.xpl), not built-in programs
     }
 
     static mpc::PluginInfo makeInfo()
@@ -162,7 +162,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1300;
+        i.version = 1400;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -662,36 +662,6 @@ private:
             lastStepSeen_ = shown;
             notifyHostParameterChanged(kStep);
         }
-    }
-
-    // ------------------------------------------------------------------ programs
-    void addPrograms()
-    {
-        std::vector<float> d(kNumParams);
-        for (int i = 0; i < kNumParams; ++i) d[(size_t)i] = param(i).def;
-        auto with = [&d](std::initializer_list<std::pair<int, float>> kv) { std::vector<float> v = d; for (auto& p : kv) v[(size_t)p.first] = p.second; return v; };
-        addProgram("EP Chords", d);
-        addProgram("Sloppy Pop", with({{kMode, 1}, {kProg, 1}, {kChorus, 40}}));
-        addProgram("Neo Soul Lock", with({{kMode, 2}, {kProg, 7}, {kSevenths, 1}, {kChorus, 50}, {kTone, 40}, {kStrum, 2}}));
-        addProgram("Pad Arp", with({{kSound, 1}, {kArp, 1}, {kArpRate, 3}, {kArpOct, 2}, {kArpLatch, 1}, {kAttack, 30}, {kDecay, 1500},
-                                     {kSustain, 85}, {kRelease, 900}, {kChorus, 60}, {kSevenths, 1}}));
-        addProgram("Strings Strum", with({{kSound, 2}, {kMode, 1}, {kProg, 4}, {kStrum, 4}, {kAttack, 60}, {kDecay, 1200},
-                                           {kSustain, 85}, {kRelease, 700}, {kChorus, 45}}));
-        addProgram("Gospel Organ", with({{kSound, 3}, {kMode, 1}, {kProg, 10}, {kBassSplit, 13}, {kAttack, 2}, {kDecay, 200},
-                                          {kSustain, 100}, {kRelease, 90}, {kChorus, 55}, {kTone, 55}}));
-        addProgram("Blues Lock", with({{kMode, 2}, {kProg, 11}, {kBassSplit, 13}, {kBassStyle, 1}, {kTone, 60}}));
-        addProgram("Minor Pad", with({{kSound, 1}, {kKey, 9}, {kScale, 1}, {kMode, 1}, {kProg, 12}, {kAttack, 120}, {kDecay, 2000},
-                                       {kSustain, 90}, {kRelease, 1500}, {kChorus, 70}, {kTone, 35}}));
-        // One for each of the sounds added in 1.3.0 (appended: program numbers are saved in projects)
-        addProgram("Soft Piano", with({{kSound, 4}, {kDecay, 5000}, {kSustain, 15}, {kRelease, 500}, {kChorus, 10}, {kTone, 45}}));
-        addProgram("Synth Keys Arp", with({{kSound, 5}, {kArp, 1}, {kArpRate, 3}, {kArpOct, 2}, {kArpLatch, 1}, {kDecay, 600},
-                                            {kSustain, 45}, {kRelease, 250}, {kChorus, 45}, {kSevenths, 1}}));
-        addProgram("Wurli Soul", with({{kSound, 6}, {kMode, 1}, {kProg, 7}, {kSevenths, 1}, {kDecay, 3000}, {kSustain, 35},
-                                        {kRelease, 300}, {kChorus, 35}, {kTone, 55}}));
-        addProgram("Bell Ballad", with({{kSound, 7}, {kMode, 1}, {kProg, 9}, {kStrum, 3}, {kDecay, 4000}, {kSustain, 25},
-                                         {kRelease, 900}, {kChorus, 55}, {kTone, 50}}));
-        addProgram("Syn Pad Lock", with({{kSound, 8}, {kMode, 2}, {kProg, 8}, {kAttack, 40}, {kDecay, 3000}, {kSustain, 90},
-                                          {kRelease, 1600}, {kChorus, 60}, {kTone, 45}}));
     }
 
     // ------------------------------------------------------------------ state

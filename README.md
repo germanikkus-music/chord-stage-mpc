@@ -16,7 +16,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 
 ## Install
 
-1. Put the MPC's SD card (or a USB drive) in your computer.
+1. Put the MPC's SD card (or a USB drive) in your computer. Or, when the MPC shares its internal drive over the network, mount it on the Mac (it appears as `NVMe`) and copy straight onto it. Copying over the share leaves hidden `._` files beside each file; remove the ones in `Presets/`, since the MPC could list them as presets.
 2. Make a folder called `VST2 Plugins` at the top of the card if it isn't there yet.
 3. Copy the whole folder `build/Germanikkus - VST - Chord Stage` into `VST2 Plugins`. You get `VST2 Plugins/Germanikkus - VST - Chord Stage/`, which holds `plugin.json`, `version.xml`, `VST/` and `Plugin Skins/`.
 4. Eject the card and put it in the MPC.
@@ -72,9 +72,16 @@ python3 tools/midi2progression.py ~/MPC/Splice_Genre_Progressions --out converte
 - **Key:** taken from the file name (`Trap 1 - A minor.mid` becomes `Trap 1` in A minor), or guessed from the notes; set it with `--key "A minor"`.
 - **Check it:** `--show` prints each file's chords so you can check them before copying the files to the card.
 
-### Built-in programs
+### Presets and the Sounds tile
 
-EP Chords · Sloppy Pop · Neo Soul Lock · Pad Arp · Strings Strum · Gospel Organ · Blues Lock · Minor Pad · Soft Piano · Synth Keys Arp · Wurli Soul · Bell Ballad · Syn Pad Lock
+Chord Stage has a tile in the MPC's **Sounds → Plugins** grid and an icon on the **Track Edit** button, like the MPC's own instruments. The art is drawn by `skin/make_tile_art.py`, and the SDK's `make_tile.py` turns it into `browser_images/`.
+
+Its 13 presets are MPC preset files (`Presets/*.xpl`), made at build time from `presets/presets.json`, in three folders:
+- **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ
+- **Pads:** Pad Arp, Minor Pad, Syn Pad Lock, Strings Strum
+- **Synth:** Synth Keys Arp
+
+To change or add one, edit `presets/presets.json` (values by parameter id) and rebuild. `python3 ../mpc-plugin-builder-sdk/tools/presets.py check .` checks them.
 
 ### Progressions
 
@@ -108,7 +115,7 @@ python3 skin/make_skin.py && python3 ../mpc-plugin-builder-sdk/tools/build.py .
 
 ## Build and test
 
-The plugin builds with the [MPC Plugin SDK](../mpc-plugin-builder-sdk) next to this folder:
+The plugin builds with the [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) 1.2, checked out next to this folder as `../mpc-plugin-builder-sdk`:
 
 ```bash
 python3 ../mpc-plugin-builder-sdk/tools/build.py .

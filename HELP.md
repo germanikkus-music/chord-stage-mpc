@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 1.3. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 1.4. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -14,7 +14,7 @@ This guide covers version 1.3. It is also in the repo as a PDF: `docs/Chord-Stag
 6. The CHORDS page
 7. The FEEL page
 8. The SOUND page
-9. Built-in programs
+9. Presets
 10. Tips for small keyboards
 11. Troubleshooting
 
@@ -24,16 +24,16 @@ This guide covers version 1.3. It is also in the repo as a PDF: `docs/Chord-Stag
 
 **To install or update:**
 
-1. Put the MPC's SD card (or a USB drive) in your computer.
-2. Copy the folder `Germanikkus - VST - Chord Stage` into the `VST2 Plugins` folder at the top of the card. Make `VST2 Plugins` if it isn't there. When updating, copy over the old folder. Your progression files in `Content/Progressions` stay where they are.
+1. Put the MPC's SD card (or a USB drive) in your computer, or connect to the MPC's own drive over the network (it shows up on a Mac as `NVMe` when the MPC shares its drive).
+2. Copy the folder `Germanikkus - VST - Chord Stage` into the `VST2 Plugins` folder at the top of the drive. Make `VST2 Plugins` if it isn't there. When updating, copy over the old folder. Your progression files in `Content/Progressions` stay where they are.
 3. Put the card back in the MPC.
-4. Make a **Plugin** track and pick **Germanikkus → Chord Stage**. Set the track's MIDI input to your keyboard (or All).
+4. Make a **Plugin** track and pick **Germanikkus → Chord Stage**, or tap its tile in **Sounds → Plugins**. Set the track's MIDI input to your keyboard (or All).
 
 After an update, remove Chord Stage from the track and add it again so the MPC loads the new version and its screen.
 
 ## 2. Quick start
 
-1. Load the program **EP Chords**, or pick one from the **Preset** menu at the top of the screen.
+1. Open the **Sounds** button → **Plugins** and tap the **Chord Stage** tile, or load it on a Plugin track. It starts with the **EP Chords** preset; pick another from the **Preset** menu.
 2. Set **Key** and **Scale** on the PLAY page.
 3. Play any key: you hear that key's chord in your key. Wrong notes snap to the nearest note in the key.
 4. To follow a progression, pick one with **Progression** (or **Prog File**), set **Mode** to **Sloppy** or **Lock**, and watch **NEXT**: press a key with that chord's root letter.
@@ -180,25 +180,30 @@ Pad and Syn Pad add their own slow fade-in on top of Attack.
 
 MIDI from your keyboard: the **sustain pedal**, **pitch bend** (±2 semitones) and **All Notes Off** work.
 
-## 9. Built-in programs
+## 9. Presets
 
-Pick them from the **Preset** menu at the top of the screen. A `*` after the name means you've changed something since loading it.
+Chord Stage's 13 presets are MPC preset files, sorted into three folders: **Keys**, **Pads** and **Synth**. Open them like the MPC's own instruments:
 
-| Program | What it sets up |
-|---|---|
-| EP Chords | E.Piano, one key = one chord |
-| Sloppy Pop | Sloppy mode, Pop progression |
-| Neo Soul Lock | Lock mode, Neo Soul, 7ths, light strum |
-| Pad Arp | Pad with a latched 1/16 arp over two octaves |
-| Strings Strum | Strings, Sloppy, Canon, 1/32 strum |
-| Gospel Organ | Organ, Sloppy, Gospel, bass zone below C3 |
-| Blues Lock | Lock mode, Blues 12, octave bass zone |
-| Minor Pad | Pad, A minor, Sloppy, Minor Pop |
-| Soft Piano | Piano |
-| Synth Keys Arp | Syn Keys with a latched arp |
-| Wurli Soul | Wurli, Sloppy, Neo Soul, 7ths |
-| Bell Ballad | Bell EP, Sloppy, Royal Road, strum |
-| Syn Pad Lock | Syn Pad, Lock mode, R&B 9ths |
+- **Sounds** button → **Plugins** → the **Chord Stage** tile → pick a preset, or
+- the **Preset** menu at the top of the plugin screen.
+
+A `*` after the name means you've changed something since loading it. Presets you save yourself on the MPC go in its **User** bank; these are the **Factory** bank.
+
+| Folder | Preset | What it sets up |
+|---|---|---|
+| Keys | EP Chords | E.Piano, one key = one chord. The sound Chord Stage starts with. |
+| Keys | Sloppy Pop | Sloppy mode, Pop progression |
+| Keys | Neo Soul Lock | Lock mode, Neo Soul, 7ths, light strum |
+| Keys | Blues Lock | Lock mode, Blues 12, octave bass zone |
+| Keys | Soft Piano | Piano |
+| Keys | Wurli Soul | Wurli, Sloppy, Neo Soul, 7ths |
+| Keys | Bell Ballad | Bell EP, Sloppy, Royal Road, strum |
+| Keys | Gospel Organ | Organ, Sloppy, Gospel, bass zone below C3 |
+| Pads | Pad Arp | Pad with a latched 1/16 arp over two octaves |
+| Pads | Minor Pad | Pad, A minor, Sloppy, Minor Pop |
+| Pads | Syn Pad Lock | Syn Pad, Lock mode, R&B 9ths |
+| Pads | Strings Strum | Strings, Sloppy, Canon, 1/32 strum |
+| Synth | Synth Keys Arp | Syn Keys with a latched arp |
 
 ## 10. Tips for small keyboards
 

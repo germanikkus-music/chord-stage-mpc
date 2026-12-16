@@ -1,0 +1,175 @@
+{
+  "presets": [
+    {
+      "folder": "Keys",
+      "name": "EP Chords",
+      "number": 0
+    },
+    {
+      "folder": "Keys",
+      "name": "Sloppy Pop",
+      "values": {
+        "mode": "Sloppy",
+        "prog": "Pop",
+        "chorus": 40.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Neo Soul Lock",
+      "values": {
+        "mode": "Lock",
+        "prog": "Neo Soul",
+        "sevenths": true,
+        "strum": "1/64",
+        "tone": 40.0,
+        "chorus": 50.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Blues Lock",
+      "values": {
+        "mode": "Lock",
+        "prog": "Blues 12",
+        "basssplit": "C3",
+        "bassstyle": "Octave",
+        "tone": 60.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Soft Piano",
+      "values": {
+        "sound": "Piano",
+        "tone": 45.0,
+        "chorus": 10.0,
+        "decay": 5000.0,
+        "sustain": 15.0,
+        "release": 500.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Wurli Soul",
+      "values": {
+        "mode": "Sloppy",
+        "prog": "Neo Soul",
+        "sevenths": true,
+        "sound": "Wurli",
+        "tone": 55.0,
+        "chorus": 35.0,
+        "decay": 3000.0,
+        "sustain": 35.0,
+        "release": 300.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Bell Ballad",
+      "values": {
+        "mode": "Sloppy",
+        "prog": "Royal Road",
+        "strum": "1/32T",
+        "sound": "Bell EP",
+        "chorus": 55.0,
+        "decay": 4000.0,
+        "sustain": 25.0,
+        "release": 900.0
+      }
+    },
+    {
+      "folder": "Keys",
+      "name": "Gospel Organ",
+      "values": {
+        "mode": "Sloppy",
+        "prog": "Gospel",
+        "basssplit": "C3",
+        "sound": "Organ",
+        "tone": 55.0,
+        "chorus": 55.0,
+        "decay": 200.0,
+        "sustain": 100.0,
+        "release": 90.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Pad Arp",
+      "values": {
+        "sevenths": true,
+        "arp": "Up",
+        "arpoct": 2,
+        "arplatch": true,
+        "sound": "Pad",
+        "chorus": 60.0,
+        "attack": 30.0,
+        "decay": 1500.0,
+        "sustain": 85.0,
+        "release": 900.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Minor Pad",
+      "values": {
+        "key": "A",
+        "scale": "Minor",
+        "mode": "Sloppy",
+        "prog": "Minor Pop",
+        "sound": "Pad",
+        "tone": 35.0,
+        "chorus": 70.0,
+        "attack": 120.0,
+        "decay": 2000.0,
+        "sustain": 90.0,
+        "release": 1500.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Syn Pad Lock",
+      "values": {
+        "mode": "Lock",
+        "prog": "R&B 9ths",
+        "sound": "Syn Pad",
+        "tone": 45.0,
+        "chorus": 60.0,
+        "attack": 40.0,
+        "decay": 3000.0,
+        "sustain": 90.0,
+        "release": 1600.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Strings Strum",
+      "values": {
+        "mode": "Sloppy",
+        "prog": "Canon",
+        "strum": "1/32",
+        "sound": "Strings",
+        "chorus": 45.0,
+        "attack": 60.0,
+        "decay": 1200.0,
+        "sustain": 85.0,
+        "release": 700.0
+      }
+    },
+    {
+      "folder": "Synth",
+      "name": "Synth Keys Arp",
+      "values": {
+        "sevenths": true,
+        "arp": "Up",
+        "arpoct": 2,
+        "arplatch": true,
+        "sound": "Syn Keys",
+        "chorus": 45.0,
+        "decay": 600.0,
+        "sustain": 45.0,
+        "release": 250.0
+      }
+    }
+  ]
+}
