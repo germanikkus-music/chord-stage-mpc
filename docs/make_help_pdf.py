@@ -3,6 +3,9 @@
 
     python3 docs/make_help_pdf.py          (from the project folder)
 
+Any other Markdown file works too: pass it and the PDF to write, for example
+    python3 docs/make_help_pdf.py docs/Test-Script.md docs/Chord-Stage-Test-Script.pdf
+
 It turns HELP.md into print-styled HTML (headings, paragraphs, lists, tables, images, **bold**
 and `code`, which is all HELP.md uses) and prints it with Google Chrome in headless mode.
 Standard library only; needs Google Chrome (or set CHROME to a Chromium-based browser).
@@ -43,7 +46,7 @@ def inline(text):
     return out
 
 
-def to_html(md):
+def to_html(md, page_breaks=True):
     lines = md.splitlines()
     out, i, para = [], 0, []
 
@@ -61,7 +64,7 @@ def to_html(md):
             flush()
             level = len(m.group(1))
             # The PLAY page and Progressions sections start on a new page
-            cls = ' class="page-break"' if level == 2 and re.match(r"^(3|5)\. ", m.group(2)) else ""
+            cls = ' class="page-break"' if page_breaks and level == 2 and re.match(r"^(3|5)\. ", m.group(2)) else ""
             out.append("<h%d%s>%s</h%d>" % (level, cls, inline(m.group(2)), level))
             i += 1; continue
         m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)", line)
@@ -102,12 +105,16 @@ def to_html(md):
 
 
 def main():
-    md = open(os.path.join(PROJECT, "HELP.md"), encoding="utf-8").read()
+    if len(sys.argv) == 3:
+        src_md, out_pdf, help_page = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), False
+    else:
+        src_md, out_pdf, help_page = os.path.join(PROJECT, "HELP.md"), os.path.join(HERE, "Chord-Stage-Help.pdf"), True
+    md = open(src_md, encoding="utf-8").read()
     # The PDF is the PDF: drop the line that points to it
     md = "\n".join(l for l in md.splitlines() if "Chord-Stage-Help.pdf" not in l)
-    page = ('<!doctype html><html><head><meta charset="utf-8"><title>Chord Stage Help</title>'
-            "<style>%s</style></head><body>%s</body></html>" % (CSS, to_html(md)))
-    out_pdf = os.path.join(HERE, "Chord-Stage-Help.pdf")
+    title = md.splitlines()[0].lstrip("# ").strip()
+    page = ('<!doctype html><html><head><meta charset="utf-8"><title>%s</title>'
+            "<style>%s</style></head><body>%s</body></html>" % (html.escape(title), CSS, to_html(md, help_page)))
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "help.html")
         open(src, "w", encoding="utf-8").write(page)

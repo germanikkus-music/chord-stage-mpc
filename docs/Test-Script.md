@@ -1,0 +1,200 @@
+# Chord Stage Test Script
+
+A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
+
+This script is for version 1.6. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+
+**Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
+
+**Note names.** Chord Stage calls middle C **C4**; the MPC may call it C3.
+
+**Starting point for every section:** load the preset **Keys → EP Chords** (Preset menu at the top), unless the section says otherwise. That resets everything: Key C, Scale Major, Mode Chords, Progression None, Smooth On, 7ths Off, Root Bass On, Split and Bass Split Off, Strum and Arp Off, sound E.Piano.
+
+## A. Install and the MPC side
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| A1 | Start the MPC. | No "recovered from internal error" message. Preferences → Enhancements (Beta) still has Enhancements and External Plugin Support on. | ☐ |
+| A2 | Press **Sounds** (or Browse) → **Plugins**. | A violet **Chord Stage** tile with a picture. | ☐ |
+| A3 | Tap the tile. | The preset list, in folders **Keys** (8), **Pads** (4) and **Synth** (1). | ☐ |
+| A4 | Load **Keys → EP Chords** on a track. Open **Track Edit**. | The Chord Stage icon on the Track Edit button. | ☐ |
+| A5 | Open the plugin screen. | Four tabs along the bottom: PLAY, CHORDS, FEEL, SOUND. Violet background, every control labelled. | ☐ |
+| A6 | Play any key. | Sound. If there's none: the track's MIDI input should be your keyboard or All. | ☐ |
+
+## B. Chords mode (one key = one chord)
+
+Setup: EP Chords. Turn **Smooth Off** for B1–B9 so each chord plays in root position.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| B1 | Press **C**. | A C major chord. NOW **C**, NEXT **F** (a suggestion). | ☐ |
+| B2 | Press **D**. | D minor. NOW **Dm**, NEXT **G**. | ☐ |
+| B3 | Press **E**. | NOW **Em**, NEXT **Am**. | ☐ |
+| B4 | Press **F**, then **G**. | NOW **F** (NEXT **G**), then NOW **G** (NEXT **C**). | ☐ |
+| B5 | Press **A**, then **B**. | NOW **Am** (NEXT **F**), then NOW **Bdim** (NEXT **C**). | ☐ |
+| B6 | Press **C#** (a wrong note). | It snaps down to C: plays **C**. | ☐ |
+| B7 | Press **F#**, then **A#**. | F# plays **F**; A# plays **Am** (ties snap down). | ☐ |
+| B8 | Turn **7ths On**. Press C, D, G, B. | **Cmaj7**, **Dm7**, **G7**, **Bm7b5**: four-note chords. | ☐ |
+| B9 | 7ths Off. Hold a chord, press another, and listen for a low note. | Each chord has a low root under it (Root Bass is On). | ☐ |
+| B10 | Turn **Smooth On**. Play C, F, G, C slowly. | The chords stay in about the same place on the keyboard (inversions) instead of jumping up and down. Compare with Smooth Off. | ☐ |
+| B11 | Change **Key** to **G**. Press G, then A. | **G**, then **Am**. The chords follow the new key. | ☐ |
+| B12 | Key back to C. Change **Scale** to **Minor**, press C, D, E. | **Cm**, **Ddim**, **Eb** (C minor's chords). Scale back to Major. | ☐ |
+
+## C. Progressions, Step and Restart
+
+Setup: EP Chords, then **Progression: Pop** (C G Am F). Mode stays **Chords**.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| C1 | Look at the display. | NEXT **C**, STEP **1/4**, the Step knob **1/4**. | ☐ |
+| C2 | Press **C**. | Plays C. STEP **2/4**, NEXT **G**. | ☐ |
+| C3 | Press **E** (not the next chord). | Plays **Em**; the progression waits (still NEXT **G**, STEP **2/4**). | ☐ |
+| C4 | Press **G**, then **A**. | STEP moves to **3/4** then **4/4**; NEXT **Am** then **F**. | ☐ |
+| C5 | Press **F**. | Wraps around: STEP **1/4**, NEXT **C**. | ☐ |
+| C6 | Turn the **Step** knob to **3**. | STEP **3/4**, NEXT **Am**. | ☐ |
+| C7 | Tap **RESTART**. | STEP **1/4**, NOW **-**, NEXT **C**. The button flashes and comes back up. | ☐ |
+| C8 | Play C and G, then change **Key** to D. | STEP goes back to **1/4**, NEXT **D**. Key back to C. | ☐ |
+| C9 | Change **Progression** to **Jazz ii-V**. | STEP **1/4**, NEXT **Dm7** (the progression's own 7ths, even with 7ths Off). | ☐ |
+| C10 | Try a few more: **Canon** (8 steps), **Blues 12** (12 steps), **Andalusian**. | STEP shows **1/8**, **1/12**, **1/4**. | ☐ |
+| C11 | **Transport:** make a sequence, play C and G so STEP is 3/4, then press **Play Start** (play from the top). | STEP goes back to **1/4**. | ☐ |
+
+## D. Sloppy and Lock modes, near misses
+
+Setup: EP Chords, **Progression: Pop**, **Mode: Sloppy**.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| D1 | Press **C**. | Plays C, NEXT **G**. | ☐ |
+| D2 | Press **D** (not next). | Plays **Dm** in the key; the progression waits (NEXT still **G**). | ☐ |
+| D3 | Press **A** (skipping G). | Sloppy looks two ahead: plays **Am**, NEXT **F**. | ☐ |
+| D4 | NEXT is F: press **F#**. | A near miss still counts: plays **F**, NEXT **C**. | ☐ |
+| D5 | Change Key to **A**, Scale **Minor**, Progression **Andalusian** (Am G F E). Press A, G, F, then **E**. | The last chord is **E major** (not Em), taken from the progression. | ☐ |
+| D6 | Key C, Scale Major, Progression **Jazz ii-V**, **Mode: Lock**. Press **C** while NEXT shows Dm7. | Silence: in Lock only the next chord's key plays. | ☐ |
+| D7 | Press **D**. | **Dm7**, NEXT **G7**. | ☐ |
+| D8 | Press **F#** (a half step below G). | Near miss: plays **G7**, NEXT **Cmaj7**. | ☐ |
+| D9 | Press **C** and **E** together, like a whole hand landing. | Only **Cmaj7** sounds, once. The extra key is ignored. | ☐ |
+| D10 | **Progression: None** with Mode still **Lock**. Play any keys. | Every key plays its chord, as in Chords mode (no progression to lock to). | ☐ |
+
+## E. Progression files (Prog File)
+
+Setup: EP Chords. Your progression files must be in `VST2 Plugins/Germanikkus - VST - Chord Stage/Content/Progressions/`.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| E1 | Turn **Prog File**. | File names, A to Z, after **None**. | ☐ |
+| E2 | Pick a file. | **Key** and **Scale** change to the file's. STEP shows **1/N** (N = the file's chord count). NEXT shows its first chord. | ☐ |
+| E3 | Mode **Lock**, then press the key named by NEXT. | That chord plays with the file's exact notes. STEP moves on. | ☐ |
+| E4 | Turn **Smooth**, **7ths** and **Root Bass** on and off and play the same step. | No change: file chords keep their exact notes. | ☐ |
+| E5 | Turn **Chord Oct** to +1. | File chords move up an octave. Back to 0. | ☐ |
+| E6 | Turn Prog File back to **None**. | The **Progression** setting is back in charge. | ☐ |
+| E7 | Pick a file, save the project, load another project, then reload this one. | The same file is still picked (remembered by name). | ☐ |
+
+## F. CHORDS page: Upper zone, Root Bass, Chord Oct
+
+Setup: EP Chords, **CHORDS** tab.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| F1 | Look at the page. | A keyboard picture with BASS, CHORDS and UPPER zones. | ☐ |
+| F2 | **Upper: Melody.** Turn **Split** down one note at a time, pressing your top key each time, until it plays a single note instead of a chord. Then turn it a few notes lower so the top 4–5 keys are the Upper zone. Play them. | Single notes, snapped into C major: black keys play the white note below. | ☐ |
+| F3 | Keys below Split. | Still chords. | ☐ |
+| F4 | **Upper: Chords.** Play keys above Split. | Chords there too. Split back to **Off**. | ☐ |
+| F5 | **Root Bass Off.** Play C. | No low root under the chord, only the chord. Back On. | ☐ |
+| F6 | **Chord Oct** +1, then −1. | Chords an octave higher, then lower. Back to 0. | ☐ |
+
+## G. Bass zone
+
+Setup: EP Chords, CHORDS tab. **Find the bass zone:** turn **Bass Split** up one note at a time, pressing your bottom key each time, until it plays a single low note instead of a chord. Turn it a few notes higher so the bottom 4–5 keys are the bass zone. (Keys below Bass Split are always bass, so if your keyboard's range is high, Bass Split has to be high too.)
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| G1 | Play the bottom keys. | Single low bass notes in the key (the synth bass). | ☐ |
+| G2 | Play a black key down there. | Snaps to the white note below (in C major). | ☐ |
+| G3 | **Bass Style: Octave**. | Each bass note with the octave below it. | ☐ |
+| G4 | **Bass Style: Fifth**. | Each bass note with its fifth. | ☐ |
+| G5 | **Bass Sound: Main**. | The bass zone uses the chord sound (E.Piano) instead of the synth bass. | ☐ |
+| G6 | **Bass Level** down to 20, then back to 80. | The bass zone gets quieter, then louder; chords stay the same. | ☐ |
+| G7 | Play bass with the left hand and chords with the right. | Both at once, no stuck notes. Bass Split back to **Off**. | ☐ |
+
+## H. FEEL page: Strum, Arp, Velocity
+
+Setup: EP Chords, **FEEL** tab. For H7 and H12, make a sequence on the MPC so the transport can play.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| H1 | Look at the picture with Arp Off. | "plays the chord" with stacked notes. | ☐ |
+| H2 | **Strum: 1/16.** Play chords. | Each chord rolls up, note by note (slow and obvious at 1/16). | ☐ |
+| H3 | **Strum Dir: Down**, then **Alt**. | Rolls top-down; then alternates up and down on each chord. | ☐ |
+| H4 | Strum 1/128. | A fast, subtle roll. Strum **Off**. | ☐ |
+| H5 | **Arp: Up**, **Arp Rate: 1/8**. Hold C. | The chord's notes play one at a time going up, over a held low root. The picture shows "Arp Up". | ☐ |
+| H6 | Arp **Down**, **UpDown**, **Random**. | Each pattern sounds as named, and the picture changes with it. | ☐ |
+| H7 | Press Play on the MPC with Arp on; change the MPC tempo. | The arp follows the tempo and lands on the beat. | ☐ |
+| H8 | **Arp Rate** 1/16, then 1/32. | Faster each time. | ☐ |
+| H9 | **Arp Oct** 2, then 3. | The arp climbs 2, then 3 octaves. | ☐ |
+| H10 | **Arp Gate** 10, then 100. | Short staccato notes, then smooth legato. | ☐ |
+| H11 | **Arp Latch On**. Press C and let go. Then press G. | The arp keeps going after you let go, then switches to G. Latch Off: it stops when you let go. | ☐ |
+| H12 | Turn **Strum** on with the arp running. | Arp wins: no change while Arp is on. Arp **Off**. | ☐ |
+| H13 | **Vel Sens 0**: play soft and hard. Then **100**. (Skip if the PopuPiano's keys aren't touch-sensitive.) | At 0 all notes are the same volume. At 100 soft playing is much quieter. | ☐ |
+
+## I. SOUND page
+
+Setup: EP Chords, **SOUND** tab. Play a few chords after each change.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| I1 | Turn **Sound** through all nine: E.Piano, Pad, Strings, Organ, Piano, Syn Keys, Wurli, Bell EP, Syn Pad. | Each sounds as named. The picture and its name change with every one. | ☐ |
+| I2 | Listen for a sound that's much louder or quieter than the rest. | Levels roughly even. Note any that stand out. | ☐ |
+| I3 | **Tone** 0, then 100. | Dark and soft, then bright with bite. Back to 50. | ☐ |
+| I4 | **Chorus** 0, then 100. | Dry and narrow, then wide and shimmering. | ☐ |
+| I5 | **Attack** 500. | Notes fade in. Back to 2. | ☐ |
+| I6 | **Sustain** 100, hold a chord. Then **Sustain** 0. | It holds steady (organ-like); then it fades away while held (piano-like). | ☐ |
+| I7 | **Release** 2000. | A long tail after you let go. Back to 350. | ☐ |
+| I8 | **Volume** down and up. | Overall level follows. | ☐ |
+| I9 | Pad and Syn Pad with Attack 2. | Still a slow fade-in of their own (expected). | ☐ |
+
+## J. Presets
+
+Load each preset from the **Preset** menu (or the Sounds tile), check the settings it shows, then play a few chords. It loads with Key C (Minor Pad: A minor).
+
+| # | Preset | Check the settings | Play it | OK |
+|---|---|---|---|---|
+| J1 | Keys → EP Chords | Chords mode, Progression None, E.Piano | Any keys play chords | ☐ |
+| J2 | Keys → Sloppy Pop | Sloppy, Pop | C G Am F as in section D | ☐ |
+| J3 | Keys → Neo Soul Lock | Lock, Neo Soul, 7ths On, Strum 1/64 | NEXT **Fmaj7**: F, E, D, C keys (Fmaj7 Em7 Dm7 Cmaj7) | ☐ |
+| J4 | Keys → Blues Lock | Lock, Blues 12, Bass Split C3, Octave | C7 ×4, F7 ×2, C7 ×2, G7 F7 C7 G7. If your keys are all above C3, there's no bass zone; that's expected. | ☐ |
+| J5 | Keys → Soft Piano | Piano, long decay | Soft piano that fades | ☐ |
+| J6 | Keys → Wurli Soul | Sloppy, Neo Soul, Wurli | Fmaj7 Em7 Dm7 Cmaj7 | ☐ |
+| J7 | Keys → Bell Ballad | Sloppy, Royal Road, Bell EP, Strum 1/32T | Fmaj7 G7 Em7 Am7, rolled | ☐ |
+| J8 | Keys → Gospel Organ | Sloppy, Gospel, Organ, Bass Split C3 | C C7 F Fm C Am Dm7 G7 (bass zone only if your keys reach below C3) | ☐ |
+| J9 | Pads → Pad Arp | Pad, Arp Up, 2 octaves, Latch On, 7ths On | The arp keeps going after you let go | ☐ |
+| J10 | Pads → Minor Pad | A minor, Sloppy, Minor Pop, Pad | Am F C G | ☐ |
+| J11 | Pads → Syn Pad Lock | Lock, R&B 9ths, Syn Pad | Dm9 G9 Cmaj9 Am9 | ☐ |
+| J12 | Pads → Strings Strum | Sloppy, Canon, Strings, Strum 1/32 | C G Am Em F C F G | ☐ |
+| J13 | Synth → Synth Keys Arp | Syn Keys, Arp Up, Latch On, 7ths On | Plucky latched arp | ☐ |
+
+| # | Do | You should see | OK |
+|---|---|---|---|
+| J14 | Change any setting. | A `*` after the preset name. | ☐ |
+| J15 | Save it with the save icon (top right) as **My Test**. Load another preset, then load My Test from the User bank. | Your changes come back. | ☐ |
+
+## K. MPC integration and stability
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| K1 | Move the **Q-Link** knobs on each page. | The orange **Q** frame shows which controls they move, and those controls follow. | ☐ |
+| K2 | Play quickly for a minute: NOW, NEXT and STEP while playing. | The display keeps up as you play. | ☐ |
+| K3 | Set up a song state (key, progression, sound, step). Save the project, load another, reload it. | Everything comes back as it was. | ☐ |
+| K4 | Hold a chord and switch presets, or change Sound. | No stuck notes. If one sticks, lifting all keys or the sustain pedal clears it. | ☐ |
+| K5 | Sustain pedal (skip if the PopuPiano has none): hold a chord, pedal down, let go of the keys. | The chord holds until the pedal is up. | ☐ |
+| K6 | Pitch bend (skip if the PopuPiano has none). | Bends up or down by up to 2 semitones. | ☐ |
+| K7 | Put Chord Stage on two tracks and play both. | Both work; no glitches or dropouts. | ☐ |
+| K8 | Remove Chord Stage from a track and add it again. | It loads with EP Chords. | ☐ |
+| K9 | Shut down with the power button's **shut-down prompt**. Start again. | No "recovered from internal error" message, and Enhancements still on. | ☐ |
+
+## Reporting
+
+For anything that failed, send:
+
+- the test number (like **D8**),
+- what you did and what happened instead,
+- a screenshot of the plugin page if it's a display problem.
