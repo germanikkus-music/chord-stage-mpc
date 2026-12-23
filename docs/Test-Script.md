@@ -100,6 +100,9 @@ Setup: EP Chords. Your progression files must be in `VST2 Plugins/Germanikkus - 
 | E12 | Load **Keys → Other Music** and turn Prog File. | STYLE **Other**. Only the files with no genre in their name: Aminty, Candy, Chordy, Chunk, Falla, Fluff, Glassy, Gooveen, Gymnopedie No 1, Izm, Low Cee, Maak, Matazz, Sugga, Tense, Zoon. Progression offers only None. | ☐ |
 | E13 | Load **Keys → EP Chords** and turn Prog File. | STYLE **All**. All your files again. | ☐ |
 | E14 | In Neo Soul Lock, pick **R&B 2**, save the project, load another project, then reload this one. | STYLE Neo Soul & R&B, Prog File R&B 2. | ☐ |
+| E15 | Load **Keys → Gospel Organ** and turn Prog File. | STYLE **Blues & Gospel**. The four Bb Blues files, then eight Gospel files (2-5 in C, 2-5 in F, 2-5 in G, Blues 2-5-1, Run to 2, Run to 3, Walkdown, Walkup), then `Empty …`. | ☐ |
+| E16 | Pick **Gospel Walkdown**, Mode **Lock**, and press the key NEXT names, six times. Use keys from C3 up. | Key C, STEP starts at **1/6**. Each chord plays in turn, stepping down and back up at the end, then STEP returns to 1/6. | ☐ |
+| E17 | Do the same with the other seven Gospel files. | Every step plays a chord, and NEXT always names a key that works. Gospel 2-5 in F sets Key F; Gospel 2-5 in G sets Key G. | ☐ |
 
 ## F. CHORDS page: Upper zone, Root Bass, Chord Oct
 

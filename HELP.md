@@ -25,9 +25,17 @@ This guide covers version 1.7. It is also in the repo as a PDF: `docs/Chord-Stag
 **To install or update:**
 
 1. Put the MPC's SD card (or a USB drive) in your computer, or connect to the MPC's own drive over the network (it shows up on a Mac as `NVMe` when the MPC shares its drive).
-2. Copy the folder `Germanikkus - VST - Chord Stage` into the `VST2 Plugins` folder at the top of the drive. Make `VST2 Plugins` if it isn't there. When updating, copy over the old folder. Your progression files in `Content/Progressions` stay where they are. Over the network, copy straight into `VST2 Plugins`: the share won't let you rename or move folders. The `._` files a Mac shows there aren't real files on the MPC.
+2. Copy the folder `Germanikkus - VST - Chord Stage` into the `VST2 Plugins` folder at the top of the drive. Make `VST2 Plugins` if it isn't there. When updating over the network, follow **Updating over the network** below first. Your progression files in `Content/Progressions` stay where they are. Over the network, copy straight into `VST2 Plugins`: the share won't let you rename or move folders. The `._` files a Mac shows there aren't real files on the MPC.
 3. Put the card back in the MPC (if you used one).
 4. Make a **Plugin** track and pick **Germanikkus → Chord Stage**, or tap its tile in **Sounds → Plugins**. Set the track's MIDI input to your keyboard (or All).
+
+**Updating over the network.** Replacing the plugin while the MPC is using it can crash the MPC. It then starts with "recovered from internal error" and turns Enhancements off. To avoid that:
+
+1. On the MPC, load an empty project, so nothing is using Chord Stage.
+2. Delete the old `.so` files from the plugin's `VST` folder, then copy the new version in.
+3. Eject the MPC's drive on your computer **before** you restart the MPC.
+
+Adding progression files doesn't need any of this: just copy them in and reload the project.
 
 After installing or updating, **restart the MPC fully** (power off and on). New screens, the Sounds tile and the presets only show up after a full restart; rescanning plugins isn't enough.
 
@@ -41,6 +49,8 @@ After installing or updating, **restart the MPC fully** (power off and on). New 
 ## 3. The PLAY page
 
 ![The PLAY page](docs/images/play.png)
+
+This picture was drawn on a computer from the plugin's own screen files. On the MPC you also see the track, plugin and preset names above it and the page tabs below.
 
 The top half shows what to play:
 
@@ -88,6 +98,16 @@ The **Mode** buttons, **7ths** and **Smooth** switches can be tapped directly; t
 
 ## 5. Progressions and progression files
 
+**Preset, Progression or Prog File?**
+
+| | What it is | What it changes |
+|---|---|---|
+| **Preset** (top of the screen) | A complete setup | Everything: sound, feel, mode, key, progression and style |
+| **Progression** | A built-in chord pattern | Only which chords come next. It follows the Key you set. |
+| **Prog File** | A file of exact chords | Which chords come next, their exact notes, and the Key and Scale |
+
+The preset's style decides what the other two offer. If both are set, **Prog File wins**: the Progression dial still shows its name, but the file is what plays.
+
 **Built-in progressions** (Roman numerals counted from the major scale):
 
 | Name | Chords |
@@ -134,9 +154,31 @@ They follow the Key you set. Plain numerals become 7th chords when **7ths** is o
 - **Picking one:** turn **Prog File** on the PLAY page. It shows the names of the files in the preset's style, A–Z. **None** goes back to the built-in Progression.
 - **Key and Scale** switch to the file's when you pick it.
 - **Exact notes:** each chord plays the notes written in the file. Smooth, Root Bass and 7ths don't change them; Chord Oct, Strum and Arp still apply.
+- **Sharps and flats:** files in keys like C and G show sharps, so a Bb chord appears as A# and an Ab chord as G#. The keys to press are the same.
 - **New files** show up after you reload the plugin or the project, because the folder is read when Chord Stage loads.
 - **Projects** remember the file by name. If the file is removed, the project falls back to None.
 - **Limits:** up to 100 files of up to 256 chords each. The Step knob reaches the first 32 steps; longer files still play all the way through.
+
+**Example: gospel walk-downs and runs.** Files with "Gospel" in the name show up under Gospel Organ and Blues Lock. These eight were made for this MPC and aren't part of the plugin download:
+
+| File | Key | Steps | What it is |
+|---|---|---|---|
+| Gospel Walkdown | C | 6 | Steps down from the 1 chord to the 6. Start with this one. |
+| Gospel Walkup | C | 9 | Diminished chords climbing to the 6 chord |
+| Gospel Run to 2 | C | 8 | Passing chords leading to the 2 chord |
+| Gospel Run to 3 | C | 6 | Passing chords leading to the 3 chord |
+| Gospel 2-5 in C | C | 7 | From the 2 chord to the 5, with passing chords between |
+| Gospel 2-5 in F | F | 4 | A shorter 2-5 |
+| Gospel 2-5 in G | G | 5 | Another 2-5 |
+| Gospel Blues 2-5-1 | C | 12 | A blues with 2-5-1s added |
+
+To play one:
+
+1. Load **Keys → Gospel Organ** and turn **Prog File** to the file.
+2. Set **Mode** to **Lock**.
+3. Press the key NEXT names, one chord at a time. Go slowly at first: every passing chord needs its own key press.
+4. Use keys from C3 up. Below C3, Gospel Organ plays single bass notes instead of chords.
+5. Lost your place? Tap **RESTART**.
 
 **MIDI chord clips** (from Splice packs and the like) can be turned into progression files on a computer with `tools/midi2progression.py` (see the README).
 
@@ -256,6 +298,8 @@ On a two-octave keyboard (like the PopuPiano), keys go further with these:
 | A key plays nothing in Lock | It isn't the next chord's root or a half step from it. Look at NEXT. |
 | A new progression file doesn't show | Reload the plugin or the project. Check the file ends in `.progression` and is in `Content/Progressions`. Check STYLE: a file only shows in its own style (section 5), or in a preset whose style is All. |
 | Progression shows `- 5` or Prog File shows `Empty 3` | You've turned past the last one of the preset's style. Turn back. |
+| Low keys play single notes, not chords | The preset has a bass zone (Gospel Organ and Blues Lock do, below C3). Play higher, or turn **Bass Split** Off on the CHORDS page. |
+| "Recovered from internal error" after an update | The plugin was replaced while the MPC was using it. Turn Enhancements back on and restart. Next time, see **Updating over the network** in section 1. |
 | Lost your place in a progression | Tap **RESTART** on the PLAY page (or turn Step to 1). |
 | NOW / NEXT show `-` | Nothing played yet, or no progression and no chord yet. |
 | The screen, tile or presets look old after an update | Restart the MPC fully (power off and on). |
