@@ -188,7 +188,7 @@ To play one:
 
 ![The SONG page](docs/images/song.png)
 
-This picture was drawn on a computer from the plugin's own screen files, with nothing playing yet.
+This is an 8-chord progression file with **Step Down** and Repeats at 1. It's on step 6 of 8 in the first part, and the next chord is `G7`. After step 8, the whole progression plays once a step lower.
 
 A progression normally loops the same way forever. **Song Form** plays it as a song instead: a few times as written, then a change, then back to the top. It works with built-in progressions and progression files.
 
