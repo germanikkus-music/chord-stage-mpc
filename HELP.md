@@ -50,7 +50,7 @@ After installing or updating, **restart the MPC fully** (power off and on). New 
 
 ![The PLAY page](docs/images/play.png)
 
-This picture was drawn on a computer from the plugin's own screen files. On the MPC you also see the track, plugin and preset names above it and the page tabs below.
+This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on.
 
 The top half shows what to play:
 
