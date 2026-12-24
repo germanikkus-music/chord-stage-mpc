@@ -51,7 +51,7 @@ After installing or updating, **restart the MPC fully** (power off and on). New 
 
 ![The PLAY page](docs/images/play.png)
 
-This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on. (Taken in version 1.7. Newer versions also show **PART** at the bottom right of NEXT, and the actual chords under Progression and Prog File.)
+This is **Neo Soul Lock** with a progression file picked and nothing played yet. The file is what plays, so NEXT shows its first chord: press an **F** to start. The purple lines under Progression and Prog File are the actual chords.
 
 The top half shows what to play:
 
