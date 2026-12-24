@@ -74,6 +74,11 @@ def main():
                                "--assets-dir", os.path.join(PROJECT, "assets")])
         tui_path = os.path.join(tmp, "TUI.json")
         tui = json.load(open(tui_path))
+        # These two show names that depend on the Style: the skin must not replace the plugin's own text
+        baked = {r["key"] for r in tui["pageData"].get("replacementStrings", [])}
+        for name in ("Progression", "Prog File"):
+            if handle[name] in baked:
+                sys.exit("%s has a fixed list of names in the skin; it must show the plugin's text" % name)
         play = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "PLAY")
         comps = play["componentDefinition"]["componentsData"]
         # Rows 1-2 of the grid (y 45..303) are free: NOW + STEP on the left, NEXT big on the right

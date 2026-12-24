@@ -113,8 +113,10 @@ public:
         addParam(choiceParam("key", "Key", keys, 0));
         addParam(choiceParam("scale", "Scale", scales, 0));
         addParam(choiceParam("mode", "Mode", {"Chords", "Sloppy", "Lock"}, 0));
-        // A plain number, not a choice: the names it shows depend on the Style (see formatValue)
-        addParam(intParam("prog", "Progression", 0, kNumProgPresets - 1, 0));
+        // A plain 0..100 slider like Prog File, not a choice or a short int range: the names depend on the
+        // Style, and the build tools bake a list of names into the skin for anything with few steps (1.7.0
+        // showed "Doo-Wop" for the Blues & Gospel style's "Gospel"). Projects save the plain number.
+        addParam(floatParam("prog", "Progression", 0.0f, 100.0f, 0.0f, "", 0));
         addParam(intParam("step", "Step", 1, kMaxSteps, 1));
         Param nn = intParam("nownext", "Now / Next", 0, 1000, 0); nn.automatable = false; addParam(nn);
         addParam(boolParam("sevenths", "7ths", false));
@@ -176,7 +178,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1700;
+        i.version = 1710;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;

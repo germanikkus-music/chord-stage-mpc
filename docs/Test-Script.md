@@ -103,6 +103,7 @@ Setup: EP Chords. Your progression files must be in `VST2 Plugins/Germanikkus - 
 | E15 | Load **Keys → Gospel Organ** and turn Prog File. | STYLE **Blues & Gospel**. The four Bb Blues files, then eight Gospel files (2-5 in C, 2-5 in F, 2-5 in G, Blues 2-5-1, Run to 2, Run to 3, Walkdown, Walkup), then `Empty …`. | ☐ |
 | E16 | Pick **Gospel Walkdown**, Mode **Lock**, and press the key NEXT names, six times. Use keys from C3 up. | Key C, STEP starts at **1/6**. Each chord plays in turn, stepping down and back up at the end, then STEP returns to 1/6. | ☐ |
 | E17 | Do the same with the other seven Gospel files. | Every step plays a chord, and NEXT always names a key that works. Gospel 2-5 in F sets Key F; Gospel 2-5 in G sets Key G. | ☐ |
+| E18 | Load **Neo Soul Lock**, then **Blues Lock**, then **Gospel Organ**. Look at **Progression** each time. | **Neo Soul**, then **Blues 12**, then **Gospel**. (1.7.0 showed the wrong names here; fixed in 1.7.1.) | ☐ |
 
 ## F. CHORDS page: Upper zone, Root Bass, Chord Oct
 

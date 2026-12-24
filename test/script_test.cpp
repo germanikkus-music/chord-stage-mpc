@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <set>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -361,22 +362,22 @@ int main(int argc, char** argv)
             p.e->setParameter(p.e, p.idx(name), (float)i / steps); return p.display(name); };
         p.setText("Prog File", "None");
         expectText("Style starts at All", p.display("Style"), "All");
-        expectText("All: Progression 7", atSlot("Progression", 7, 15.0f), "Neo Soul");
+        expectText("All: Progression 7", atSlot("Progression", 7, 100.0f), "Neo Soul");
         expectText("All: file 2", atSlot("Prog File", 2, 100.0f), "R&B Test");
         p.setText("Style", "Neo Soul & R&B");
-        expectText("Neo Soul: Progression 1", atSlot("Progression", 1, 15.0f), "Jazz ii-V");
-        expectText("Neo Soul: Progression 3", atSlot("Progression", 3, 15.0f), "Neo Soul");
-        expectText("Neo Soul: Progression 4 (last)", atSlot("Progression", 4, 15.0f), "R&B 9ths");
-        expectText("Neo Soul: past the last", atSlot("Progression", 5, 15.0f), "- 5");
+        expectText("Neo Soul: Progression 1", atSlot("Progression", 1, 100.0f), "Jazz ii-V");
+        expectText("Neo Soul: Progression 3", atSlot("Progression", 3, 100.0f), "Neo Soul");
+        expectText("Neo Soul: Progression 4 (last)", atSlot("Progression", 4, 100.0f), "R&B 9ths");
+        expectText("Neo Soul: past the last", atSlot("Progression", 5, 100.0f), "- 5");
         expectText("Neo Soul: file 1 is the R&B file", atSlot("Prog File", 1, 100.0f), "R&B Test");
         expectText("Neo Soul: no file 2", atSlot("Prog File", 2, 100.0f), "Empty 2");
         p.setText("Style", "Blues & Gospel");
-        expectText("Blues: Progression 3", atSlot("Progression", 3, 15.0f), "Blues 12");
+        expectText("Blues: Progression 3", atSlot("Progression", 3, 100.0f), "Blues 12");
         expectText("Blues: no files", atSlot("Prog File", 1, 100.0f), "Empty 1");
         p.setText("Style", "Other");
         expectText("Other: file 1", atSlot("Prog File", 1, 100.0f), "Gymnopedie No 1");
         expectText("Other: file 2", atSlot("Prog File", 2, 100.0f), "Test Eb");
-        expectText("Other: only None", atSlot("Progression", 1, 15.0f), "- 1");
+        expectText("Other: only None", atSlot("Progression", 1, 100.0f), "- 1");
         // Neo Soul Lock preset: Style Neo Soul & R&B, Progression 3, Lock
         p.setText("Prog File", "None");
         p.setText("Style", "Neo Soul & R&B"); p.setText("Progression", "Neo Soul"); p.setText("Mode", "Lock");
@@ -393,6 +394,43 @@ int main(int argc, char** argv)
             p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data());
             expectText("project reload keeps the style", p.display("Style"), "Neo Soul & R&B");
             expectText("and the style's file", p.display("Prog File"), "R&B Test");
+            render(p, 0.05);
+        }
+        // Every preset with a progression: its Style and position (presets.json) give the right name
+        struct PresetProg { const char *preset, *style; int prog; const char* name; };
+        static const PresetProg presetProgs[] = {
+            {"Sloppy Pop", "Pop", 1, "Pop"},
+            {"Neo Soul Lock", "Neo Soul & R&B", 3, "Neo Soul"},
+            {"Blues Lock", "Blues & Gospel", 3, "Blues 12"},
+            {"Wurli Soul", "Neo Soul & R&B", 3, "Neo Soul"},
+            {"Bell Ballad", "Pop", 5, "Royal Road"},
+            {"Gospel Organ", "Blues & Gospel", 2, "Gospel"},
+            {"Minor Pad", "Trap & Minor", 1, "Minor Pop"},
+            {"Syn Pad Lock", "Neo Soul & R&B", 4, "R&B 9ths"},
+            {"Strings Strum", "Pop", 4, "Canon"},
+            {"Lo-fi Keys", "Lo-fi & Hip Hop", 2, "Turnaround"},
+            {"Trap Bells", "Trap & Minor", 3, "Dark Minor"},
+            {"House Stabs", "House & EDM", 3, "Minor Pop"},
+            {"Reggaeton Keys", "Reggaeton & Latin", 2, "Minor Pop"},
+        };
+        p.setText("Prog File", "None");
+        for (const PresetProg& x : presetProgs)
+        {
+            p.setText("Style", x.style);
+            expectText((std::string("preset ") + x.preset).c_str(), atSlot("Progression", x.prog, 100.0f), x.name);
+        }
+        {
+            // A 1.7.0 project: Progression was 0..15 then, so its saved 0..1 value means something else now
+            p.setText("Style", "Blues & Gospel"); atSlot("Progression", 2, 100.0f);
+            void* chunk = nullptr; const VstIntPtr n = p.d(effGetChunk, 0, 0, &chunk);
+            std::vector<char> old((char*)chunk, (char*)chunk + n);
+            const std::string id = std::string(1, (char)4) + "prog";
+            const auto at = std::search(old.begin(), old.end(), id.begin(), id.end());
+            const float norm = 2.0f / 15.0f;
+            std::memcpy(&*at + 5 + 4, &norm, 4);
+            atSlot("Progression", 0, 100.0f);
+            p.d(effSetChunk, 0, (VstIntPtr)old.size(), old.data());
+            expectText("1.7.0 project keeps its progression", p.display("Progression"), "Gospel");
             render(p, 0.05);
         }
         // Trap Bells and House Stabs: their first chords as the test script lists them
