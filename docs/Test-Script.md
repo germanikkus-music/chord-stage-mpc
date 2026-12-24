@@ -59,6 +59,7 @@ Setup: EP Chords, then **Progression: Pop** (C G Am F). Mode stays **Chords**.
 | C11 | **Transport:** make a sequence, play C and G so STEP is 3/4, then press **Play Start** (play from the top). | STEP goes back to **1/4**. | ☐ |
 | C12 | Turn **Progression** through a few and read the purple line under it. | The actual chords: Pop **I V vi IV**, Neo Soul **IVmaj7 iii7 ii7 Imaj7**, Blues 12 **I7 IV7 I7 V7 IV7 I7 V7**. None shows **-**. The line changes with the name and doesn't touch the Scale dial. | ☐ |
 | C13 | Pick any **Prog File** and read the purple line under it. | The file's first chords by name, ending in **..** if there are more. Set Prog File back to None. | ☐ |
+| C14 | Watch **STEP** while you turn Progression from **Pop** to **Canon** to **Blues 12**, then pick a Prog File. | STEP and the Step knob change straight away: **1/4**, **1/8**, **1/12**, then the file's own count. (Before 1.9.1 the old count stayed until you played a chord.) | ☐ |
 
 ## D. Sloppy and Lock modes, near misses
 

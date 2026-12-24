@@ -190,7 +190,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1900;
+        i.version = 1910;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -818,7 +818,7 @@ private:
         keyA_.store(key_.root); scaleA_.store(key_.scale);
         nowA_.store(nowChord_.pack()); nextA_.store(next.pack());
         lenA_.store(sp.len); posA_.store(sp.idx); partA_.store(part);
-        if (quietPublish_) { quietPublish_ = false; stepMoved_ = false; return; }
+        if (quietPublish_) { quietPublish_ = false; stepMoved_ = false; shownLen_ = sp.len; return; }
         if (!changed && !stepMoved_) return;
 
         // Bump the display parameter so the host re-reads its text
@@ -828,11 +828,16 @@ private:
             values_[d]->store(param(d).toNormalised((float)nowNextCounter_), std::memory_order_relaxed);
             notifyHostParameterChanged(d);
         }
-        if (stepMoved_ && progLen() > 0)
+        if ((stepMoved_ && progLen() > 0) || sp.len != shownLen_)   // a new length redraws "1/4" as "1/3" too
         {
-            stepMoved_ = false;
+            stepMoved_ = false; shownLen_ = sp.len;
             const int shown = sp.idx + 1 > kMaxSteps ? kMaxSteps : sp.idx + 1;   // long files: the knob tops out at 32
-            values_[kStep]->store(param(kStep).toNormalised((float)shown), std::memory_order_relaxed);
+            // The MPC re-reads the text only when the value moves, and step 1 of 4 and step 1 of 3 are the
+            // same value: every other time it goes a fifth of a step off (it still rounds to `shown`)
+            stepNudge_ = !stepNudge_;
+            const float off = !stepNudge_ ? 0.0f : 0.2f / (float)(kMaxSteps - 1);
+            const float norm = param(kStep).toNormalised((float)shown);
+            values_[kStep]->store(shown == kMaxSteps ? norm - off : norm + off, std::memory_order_relaxed);
             lastStepSeen_ = shown;
             notifyHostParameterChanged(kStep);
         }
@@ -862,6 +867,7 @@ private:
     int currentKey_ = 0;   // the physical key a chord belongs to (its note-off releases it)
     double bpm_ = 120.0, ppq0_ = 0.0, beatsPerSample_ = 0.0;
     int nowNextCounter_ = 0;
+    int shownLen_ = 0; bool stepNudge_ = false;   // STEP's text: see publishDisplay
     int shownProg_ = -1, shownFile_ = -2;   // what the two chord lines last showed
     uint32_t rng_ = 12345u;
 

@@ -29,10 +29,15 @@ static bool gPlaying = false;
 static double gBpm = 120.0;
 static int64_t gSample = 0;
 
-static VstIntPtr host(AEffect*, VstInt32 op, VstInt32, VstIntPtr, void*, float)
+// What the plugin told the host, per parameter: the MPC re-reads a value's text only when the value moves
+static float gTold[256]; static int gMoves[256];
+static VstIntPtr host(AEffect*, VstInt32 op, VstInt32 idx, VstIntPtr, void*, float opt)
 {
     switch (op)
     {
+        case audioMasterAutomate:
+            if (idx >= 0 && idx < 256) { if (gTold[idx] != opt) ++gMoves[idx]; gTold[idx] = opt; }
+            return 1;
         case audioMasterVersion: return 2400;
         case audioMasterGetTime:
             std::memset(&gTime, 0, sizeof(gTime));
@@ -572,6 +577,35 @@ int main(int argc, char** argv)
         expectText("a long file is cut at a whole chord", p.display("File Chords"), "Gmaj7 Dmaj7 Gmaj7 Dmaj7 ..");
         std::printf("       Gymnopedie: %s\n", p.display("File Chords").c_str());
         p.setText("Prog File", "None"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
+    }
+
+    std::printf("H5. STEP's count is redrawn when the progression's length changes\n");
+    {
+        const int st = p.idx("Step");
+        auto redrawn = [&p, st](const char* what, const char* param, const char* val, const char* step) {
+            gTold[st] = p.e->getParameter(p.e, st);
+            const int was = gMoves[st];
+            p.setText(param, val); render(p, 0.1);
+            expectText(what, std::string(gMoves[st] > was ? "redrawn " : "stale ") + p.display("Step"), std::string("redrawn ") + step); };
+        p.setText("Progression", "Neo Soul"); render(p, 0.1);
+        redrawn("Neo Soul to Canon", "Progression", "Canon", "1/8");
+        redrawn("Canon to Blues 12", "Progression", "Blues 12", "1/12");
+        redrawn("to a file", "Prog File", "Test Eb", "1/4");
+        redrawn("back to the progression", "Prog File", "None", "1/12");
+        redrawn("to None", "Progression", "None", "-");
+        redrawn("and back", "Progression", "Pop", "1/4");
+        p.setText("Key", "C"); p.setText("Scale", "Major"); p.setText("Mode", "Lock"); p.setText("7ths", "Off"); render(p, 0.1);
+        noteOn(60); render(p, 0.3); noteOff(60); render(p, 0.1);
+        expectText("still plays step 1 once", p.display("Now / Next"), "C > G");
+        expectText("then step 2", p.display("Step"), "2/4");
+        {
+            void* chunk = nullptr; const VstIntPtr n = p.d(effGetChunk, 0, 0, &chunk);
+            std::vector<char> saved((char*)chunk, (char*)chunk + n);
+            p.setText("Progression", "None");
+            p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data()); render(p, 0.1);
+            expectText("project reload keeps the progression", p.display("Progression"), "Pop");
+        }
+        p.setText("Mode", "Chords"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
     }
 
     std::printf("I. Every sound: C Am F G with the normal settings (also written to the sounds demo WAV)\n");
