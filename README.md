@@ -4,7 +4,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 
 - **Key + scale correction.** Wrong notes snap to the nearest note in the key (ties go down).
 - **One key = one chord.** Each key plays the diatonic triad (or 7th) on its scale degree.
-- **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
+- **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). The actual chords (`I V vi IV`) show under the name. **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
 - **Song Form.** Plays the progression as a song: 1–8 repeats, then a step down or up, a double half-step lift, up a 4th, a bridge, or all of it (**Full Song**). In Lock, a recorded part can repeat the same keys and the chords change key.
 - **Smooth voicing.** Each chord takes the inversion closest to the last one, like the web app's voice leading.
 - **Strum and Arp** follow the MPC tempo. While the transport plays, arp steps land on the MPC's grid.
@@ -139,7 +139,7 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. 160 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. 181 checks in all.
 
 ## Honest notes
 

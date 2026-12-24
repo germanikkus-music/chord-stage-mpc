@@ -544,6 +544,36 @@ int main(int argc, char** argv)
         p.setText("Song Form", "Off"); p.setText("Repeats", "3"); p.setText("Progression", "None"); p.setText("Scale", "Major"); render(p, 0.05);
     }
 
+    std::printf("H4. The actual chords under the Progression and Prog File names\n");
+    {
+        p.setText("Prog File", "None"); p.setText("Style", "All"); p.setText("Progression", "None"); render(p, 0.05);
+        expectText("None", p.display("Prog Chords") + " " + p.display("File Chords"), "- -");
+        static const char* const lines[][2] = {
+            {"Pop", "I V vi IV"}, {"Doo-Wop", "I vi IV V"}, {"Sad Pop", "vi IV I V"}, {"Canon", "I V vi iii IV I IV V"},
+            {"Jazz ii-V", "ii7 V7 Imaj7"}, {"Turnaround", "Imaj7 vi7 ii7 V7"}, {"Neo Soul", "IVmaj7 iii7 ii7 Imaj7"},
+            {"R&B 9ths", "ii9 V9 Imaj9 vi9"}, {"Royal Road", "IVmaj7 V7 iii7 vi7"}, {"Gospel", "I I7 IV iv I vi ii7 V7"},
+            {"Blues 12", "I7 IV7 I7 V7 IV7 I7 V7"}, {"Minor Pop", "i bVI bIII bVII"}, {"Andalusian", "i bVII bVI V"},
+            {"Dark Minor", "i iv bVI V"}, {"Rock bVII", "I bVII IV I"}};
+        for (auto& l : lines) { p.setText("Progression", l[0]); expectText(l[0], p.display("Prog Chords"), l[1]); }
+        // The MPC only re-reads the text when the value moves
+        const float before = p.e->getParameter(p.e, p.idx("Prog Chords")); 
+        p.setText("Progression", "Pop"); render(p, 0.1);
+        expectText("the screen is told to redraw", p.e->getParameter(p.e, p.idx("Prog Chords")) != before ? "yes" : "no", "yes");
+        p.setText("Style", "Blues & Gospel"); p.e->setParameter(p.e, p.idx("Progression"), 0.02f);
+        expectText("follows the style", p.display("Progression") + ": " + p.display("Prog Chords"), "Gospel: I I7 IV iv I vi ii7 V7");
+        p.setText("Style", "All"); p.setText("Prog File", "Test Eb"); render(p, 0.1);
+        expectText("a file's chords by name", p.display("File Chords"), "Ebmaj7 Cmin9 Ab/C Bb7");
+        {
+            const float was = p.e->getParameter(p.e, p.idx("Prog Chords"));
+            p.setText("Progression", "Canon"); render(p, 0.1);
+            expectText("redraws with a file picked too", p.e->getParameter(p.e, p.idx("Prog Chords")) != was ? "yes" : "no", "yes");
+        }
+        p.setText("Prog File", "Gymnopedie No 1"); render(p, 0.1);
+        expectText("a long file is cut at a whole chord", p.display("File Chords"), "Gmaj7 Dmaj7 Gmaj7 Dmaj7 ..");
+        std::printf("       Gymnopedie: %s\n", p.display("File Chords").c_str());
+        p.setText("Prog File", "None"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
+    }
+
     std::printf("I. Every sound: C Am F G with the normal settings (also written to the sounds demo WAV)\n");
     p.setText("Prog File", "None"); p.setText("Mode", "Chords"); p.setText("Key", "C"); p.setText("Scale", "Major");
     p.setText("Tone", "50"); p.setText("Chorus", "30"); p.setText("Vel Sens", "70");

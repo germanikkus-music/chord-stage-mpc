@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 1.8. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 1.9. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -51,7 +51,7 @@ After installing or updating, **restart the MPC fully** (power off and on). New 
 
 ![The PLAY page](docs/images/play.png)
 
-This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on. (Taken in version 1.7; 1.8 also shows **PART** at the bottom right of NEXT.)
+This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on. (Taken in version 1.7. Newer versions also show **PART** at the bottom right of NEXT, and the actual chords under Progression and Prog File.)
 
 The top half shows what to play:
 
@@ -71,6 +71,7 @@ The controls below:
 | **Step** | Turn it to jump to a step of the progression. It also follows along as you play. Pressing Play from the start of the sequence, changing the progression or changing the Key sends it back to step 1. |
 | **Progression** | A built-in progression of the preset's style, or None. See section 5. |
 | **Prog File** | An MPC `.progression` file of the preset's style, from the plugin's folder. While a file is picked, it replaces the Progression. See section 5. |
+| **Chord lines** (purple, under Progression and Prog File) | The actual chords behind the name. Progression shows numerals (`I V vi IV` for Pop), because its chords follow the Key. Prog File shows chord names (`Ebmaj7 Cmin9 Ab/C Bb7`). A chord that repeats is listed once, and `..` means there are more. |
 | **Mode** | Chords, Sloppy or Lock. See section 4. |
 | **Key**, **Scale** | The key. Scales: Major, Minor, Harmonic Minor, Dorian, Mixolydian, Major Pentatonic, Minor Pentatonic, Blues. |
 | **7ths** | On: each key plays the 7th chord of its scale degree (Cmaj7, Dm7…) instead of the triad. |

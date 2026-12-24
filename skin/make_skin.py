@@ -64,7 +64,7 @@ def main():
         sys.exit("build/params.json is missing: run tools/build.py once first")
     params = json.load(open(params_path))["params"]
     handle = {p["name"]: "Parameter %d" % p["index"] for p in params}
-    for need in ("Now", "Next", "Step", "Restart", "Style", "Part"):
+    for need in ("Now", "Next", "Step", "Restart", "Style", "Part", "Prog Chords", "File Chords"):
         if need not in handle:
             sys.exit("parameter %s not found in build/params.json" % need)
 
@@ -101,6 +101,9 @@ def main():
             label("style value", "Value", "552 266 360 30", 26, WHITE, param_handle=handle["Style"]),
             label("part heading", "Name", "930 266 80 30", 24, MUTED, param_handle=handle["Part"], case="Upper Case"),
             label("part value", "Value", "1000 266 250 30", 26, WHITE, param_handle=handle["Part"]),
+            # The actual chords, in the gap under the Progression and Prog File dials' descriptive names
+            label("prog chords", "Value", "352 456 264 28", 28, ACCENT, param_handle=handle["Prog Chords"]),
+            label("file chords", "Value", "672 456 264 28", 28, ACCENT, param_handle=handle["File Chords"]),
             # Restart: a one-button group bound to the Restart switch. Tapping sets it On; the plugin goes
             # back to step 1 and sets it Off again, so the picture pops back. Last, so nothing covers its taps.
             restart_button(handle["Restart"]),

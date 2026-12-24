@@ -81,6 +81,8 @@ enum P
     kForm,         // Song Form: Off, or the progression played as a song (repeats, key changes, a bridge)
     kRepeats,      // how many times Main plays before the form moves on
     kPart,         // read-only display: the Song Form part you're in
+    kProgChords,   // read-only display: the built-in progression's chords as numerals ("I V vi IV")
+    kFileChords,   // read-only display: the progression file's chords by name
     kNumParams
 };
 
@@ -163,6 +165,8 @@ public:
         addParam(choiceParam("form", "Song Form", forms, 0));
         addParam(intParam("repeats", "Repeats", 1, kMaxRepeats, 3));
         Param pp = intParam("part", "Part", 0, 1000, 0); pp.automatable = false; addParam(pp);
+        Param pc = intParam("progchords", "Prog Chords", 0, 1000, 0); pc.automatable = false; addParam(pc);
+        Param fc = intParam("filechords", "File Chords", 0, 1000, 0); fc.automatable = false; addParam(fc);
 
         files_ = loadProgFiles();
         for (int st = 0; st < kNumStyles; ++st)
@@ -186,7 +190,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1800;
+        i.version = 1900;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -221,6 +225,20 @@ public:
         {
             Key k; k.root = keyA_.load(std::memory_order_relaxed); k.scale = scaleA_.load(std::memory_order_relaxed);
             out = chordName(k, Chord::unpack((index == kNow ? nowA_ : nextA_).load(std::memory_order_relaxed)));
+            return true;
+        }
+        if (index == kProgChords)
+        {
+            const int p = progNow();
+            out = p > 0 ? chordLine(splitWords(kProgPresets[p].text)) : std::string("-");
+            return true;
+        }
+        if (index == kFileChords)
+        {
+            const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+            std::vector<std::string> names;
+            if (f >= 0) for (const FileChord& c : files_[(size_t)f].chords) names.push_back(c.name);
+            out = f >= 0 ? chordLine(names) : std::string("-");
             return true;
         }
         if (index == kPart)
@@ -381,6 +399,7 @@ private:
                 progPos_ += (st - 1) % s.len - s.idx; displayDirty_ = true;
             }
         }
+        if (progNow() != shownProg_) displayDirty_ = true;   // the dial can turn while a file is what plays
         const bool sev = getBool(kSevenths);
         if (sev != cacheSev_) { cacheSev_ = sev; displayDirty_ = true; }
 
@@ -393,6 +412,39 @@ private:
         { engine_.envSet = e; engine_.envChanged(); }
     }
 
+    // The built-in progression (index into kProgPresets) the Progression dial is on, 0 = None
+    int progNow() const
+    {
+        const auto& list = progsByStyle_[styleNow()];
+        const int i = getInt(kProg);
+        return i >= 0 && i < (int)list.size() ? list[(size_t)i] : 0;
+    }
+    // One line of chords for the PLAY page: each change once (a repeated chord isn't listed again),
+    // cut at a whole chord with ".." when it's too long
+    static std::string chordLine(const std::vector<std::string>& names)
+    {
+        const size_t maxLen = 26;
+        std::string out, last;
+        for (const std::string& n : names)
+        {
+            if (n == last) continue;
+            if (out.size() + 1 + n.size() > maxLen) return out + " ..";
+            if (!out.empty()) out += " ";
+            out += n; last = n;
+        }
+        return out;
+    }
+    static std::vector<std::string> splitWords(const char* text)
+    {
+        std::vector<std::string> w; std::string cur;
+        for (const char* s = text; ; ++s)
+        {
+            if (*s && *s != ' ') { cur += *s; continue; }
+            if (!cur.empty()) w.push_back(cur);
+            cur.clear();
+            if (!*s) return w;
+        }
+    }
     int styleNow() const { return mpc::clamp(getInt(kStyle), 0, kNumStyles - 1); }
     // The file (index into files_) at Prog File position i of a style, or -1 for None / past the end
     int fileFor(int style, int i) const
@@ -761,7 +813,8 @@ private:
         const uint32_t part = (form_ == 0 || progLen() <= 0) ? 0u
             : (1u << 31) | (sp.bridge ? 1u << 30 : 0u) | (uint32_t)sp.pass | ((uint32_t)sp.passes << 4) | ((uint32_t)(sp.shift + 16) << 8);
         const bool changed = keyA_.load() != key_.root || scaleA_.load() != key_.scale || nowA_.load() != nowChord_.pack()
-                          || nextA_.load() != next.pack() || lenA_.load() != sp.len || posA_.load() != sp.idx || partA_.load() != part;
+                          || nextA_.load() != next.pack() || lenA_.load() != sp.len || posA_.load() != sp.idx || partA_.load() != part || shownProg_ != progNow() || shownFile_ != cacheFile_;
+        shownProg_ = progNow(); shownFile_ = cacheFile_;
         keyA_.store(key_.root); scaleA_.store(key_.scale);
         nowA_.store(nowChord_.pack()); nextA_.store(next.pack());
         lenA_.store(sp.len); posA_.store(sp.idx); partA_.store(part);
@@ -770,7 +823,7 @@ private:
 
         // Bump the display parameter so the host re-reads its text
         nowNextCounter_ = (nowNextCounter_ + 1) % 1000;
-        for (int d : {(int)kNowNext, (int)kNow, (int)kNext, (int)kPart})
+        for (int d : {(int)kNowNext, (int)kNow, (int)kNext, (int)kPart, (int)kProgChords, (int)kFileChords})
         {
             values_[d]->store(param(d).toNormalised((float)nowNextCounter_), std::memory_order_relaxed);
             notifyHostParameterChanged(d);
@@ -809,6 +862,7 @@ private:
     int currentKey_ = 0;   // the physical key a chord belongs to (its note-off releases it)
     double bpm_ = 120.0, ppq0_ = 0.0, beatsPerSample_ = 0.0;
     int nowNextCounter_ = 0;
+    int shownProg_ = -1, shownFile_ = -2;   // what the two chord lines last showed
     uint32_t rng_ = 12345u;
 
     // Read by the UI thread in formatValue()

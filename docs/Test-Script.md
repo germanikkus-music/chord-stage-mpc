@@ -2,7 +2,7 @@
 
 A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
 
-This script is for version 1.8. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+This script is for version 1.9. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
 
 **Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
 
@@ -57,6 +57,8 @@ Setup: EP Chords, then **Progression: Pop** (C G Am F). Mode stays **Chords**.
 | C9 | Change **Progression** to **Jazz ii-V**. | STEP **1/4**, NEXT **Dm7** (the progression's own 7ths, even with 7ths Off). | ☐ |
 | C10 | Try a few more: **Canon** (8 steps), **Blues 12** (12 steps), **Andalusian**. | STEP shows **1/8**, **1/12**, **1/4**. | ☐ |
 | C11 | **Transport:** make a sequence, play C and G so STEP is 3/4, then press **Play Start** (play from the top). | STEP goes back to **1/4**. | ☐ |
+| C12 | Turn **Progression** through a few and read the purple line under it. | The actual chords: Pop **I V vi IV**, Neo Soul **IVmaj7 iii7 ii7 Imaj7**, Blues 12 **I7 IV7 I7 V7 IV7 I7 V7**. None shows **-**. The line changes with the name and doesn't touch the Scale dial. | ☐ |
+| C13 | Pick any **Prog File** and read the purple line under it. | The file's first chords by name, ending in **..** if there are more. Set Prog File back to None. | ☐ |
 
 ## D. Sloppy and Lock modes, near misses
 
