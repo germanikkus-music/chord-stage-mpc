@@ -75,23 +75,25 @@ struct Chord
     int8_t degree = -1;     // 0..6 inside the key, -1 outside
     uint8_t spell = kSpellKey;
     int16_t fileRef = -1;   // chord from a .progression file: (file << 8) | step, else -1
+    int8_t shift = 0;       // half steps this chord was moved by its Song Form part
     bool valid() const { return rootPc >= 0; }
     // "id" used to match a played chord against a progression step: root + 3rd + 5th
     bool sameAs(const Chord& o) const
     {
         return rootPc == o.rootPc && kQualities[q].iv[0] == kQualities[o.q].iv[0] && kQualities[q].iv[1] == kQualities[o.q].iv[1];
     }
-    // Packed into 16 bits so the UI thread can read it from an atomic.
+    // Packed into 32 bits so the UI thread can read it from an atomic.
+    // bit 31 = valid, bit 30 = file chord; file: ref in bits 0-14, shift + 16 in bits 16-20
     uint32_t pack() const
     {
         if (!valid()) return 0u;
-        if (fileRef >= 0) return (1u << 15) | (1u << 14) | (uint32_t)fileRef;
-        return (1u << 15) | ((uint32_t)rootPc) | ((uint32_t)q << 4) | ((uint32_t)spell << 9);
+        if (fileRef >= 0) return (1u << 31) | (1u << 30) | ((uint32_t)(shift + 16) << 16) | (uint32_t)fileRef;
+        return (1u << 31) | ((uint32_t)rootPc) | ((uint32_t)q << 4) | ((uint32_t)spell << 9);
     }
     static Chord unpack(uint32_t v)
     {
-        Chord c; if (!(v & (1u << 15))) return c;
-        if (v & (1u << 14)) { c.rootPc = 0; c.fileRef = (int16_t)(v & 0x3FFF); return c; }
+        Chord c; if (!(v & (1u << 31))) return c;
+        if (v & (1u << 30)) { c.rootPc = 0; c.fileRef = (int16_t)(v & 0x7FFF); c.shift = (int8_t)((int)((v >> 16) & 31) - 16); return c; }
         c.rootPc = (int8_t)(v & 15); c.q = (int8_t)((v >> 4) & 31); c.spell = (uint8_t)((v >> 9) & 3); return c;
     }
 };
@@ -294,6 +296,63 @@ inline Chord stepChord(const ProgStep& st, const Key& key, bool sevenths)
         if (fits) c.degree = (int8_t)d;
     }
     return c;
+}
+
+// ---------------------------------------------------------------------------
+// Song Form: the progression played as a song instead of one loop (a port of the web app's
+// Song form). Main = the whole progression; its first part repeats Repeats times. Bridge = four
+// chords of the key: IV V iii vi, or VI VII iv v in a minor key. A shift moves a part by half
+// steps. After the last part the form starts over.
+// Order is permanent (saved in projects): add new forms at the end.
+// ---------------------------------------------------------------------------
+struct FormPart { bool bridge; int shift; };
+struct SongForm { const char* name; FormPart parts[4]; int n; };   // parts[0] is always Main, repeated
+static const SongForm kForms[] = {
+    {"Off",         {{false, 0}}, 1},
+    {"Step Down",   {{false, 0}, {false, -2}}, 2},
+    {"Step Up",     {{false, 0}, {false, 2}}, 2},
+    {"Lift Twice",  {{false, 0}, {false, 1}, {false, 2}}, 3},
+    {"Up a 4th",    {{false, 0}, {false, 5}}, 2},
+    {"Bridge",      {{false, 0}, {true, 0}}, 2},
+    {"Full Song",   {{false, 0}, {true, 0}, {false, -2}, {false, 0}}, 4},
+};
+constexpr int kNumForms = (int)(sizeof(kForms) / sizeof(kForms[0]));
+constexpr int kMaxRepeats = 8;
+constexpr int kBridgeLen = 4;
+inline int bridgeDegree(const Key& k, int i)
+{
+    static const int major[kBridgeLen] = {3, 4, 2, 5}, minor[kBridgeLen] = {5, 6, 3, 4};
+    const bool isMinor = k.scale == 1 || k.scale == 2 || k.scale == 3 || k.scale == 6;   // the web app's minor scales
+    return (isMinor ? minor : major)[i];
+}
+
+// Where a position in the whole form falls
+struct FormSpot { int part = 0, pass = 0, passes = 1, idx = 0, len = 0, shift = 0; bool bridge = false; };
+inline int formLen(int form, int repeats, int mainLen)
+{
+    if (mainLen <= 0) return 0;
+    const SongForm& f = kForms[form];
+    if (form == 0) return mainLen;
+    int n = mainLen * repeats;
+    for (int i = 1; i < f.n; ++i) n += f.parts[i].bridge ? kBridgeLen : mainLen;
+    return n;
+}
+inline FormSpot formSpot(int form, int repeats, int mainLen, int pos)
+{
+    FormSpot s; s.len = mainLen; s.idx = pos;
+    if (mainLen <= 0 || form == 0) return s;
+    const SongForm& f = kForms[form];
+    s.passes = repeats;
+    if (pos < mainLen * repeats) { s.pass = pos / mainLen; s.idx = pos % mainLen; return s; }
+    pos -= mainLen * repeats; s.passes = 1;
+    for (int i = 1; i < f.n; ++i)
+    {
+        s.part = i; s.bridge = f.parts[i].bridge; s.shift = f.parts[i].shift;
+        s.len = s.bridge ? kBridgeLen : mainLen; s.idx = pos;
+        if (pos < s.len) break;
+        pos -= s.len;
+    }
+    return s;
 }
 
 // Common next moves by degree (strongest first), for the "Next" hint without a progression

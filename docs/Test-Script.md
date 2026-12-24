@@ -2,7 +2,7 @@
 
 A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
 
-This script is for version 1.7. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+This script is for version 1.8. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
 
 **Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
 
@@ -16,9 +16,9 @@ This script is for version 1.7. Allow about an hour for all of it. Sections A–
 |---|---|---|---|
 | A1 | Start the MPC. | No "recovered from internal error" message. Preferences → Enhancements (Beta) still has Enhancements and External Plugin Support on. | ☐ |
 | A2 | Press **Sounds** (or Browse) → **Plugins**. | A violet **Chord Stage** tile with a picture. | ☐ |
-| A3 | Tap the tile. | The preset list, in folders **Keys** (8), **Pads** (4) and **Synth** (1). | ☐ |
+| A3 | Tap the tile. | The preset list, in folders **Keys** (12), **Pads** (4) and **Synth** (2). | ☐ |
 | A4 | Load **Keys → EP Chords** on a track. Open **Track Edit**. | The Chord Stage icon on the Track Edit button. | ☐ |
-| A5 | Open the plugin screen. | Four tabs along the bottom: PLAY, CHORDS, FEEL, SOUND. Violet background, every control labelled. | ☐ |
+| A5 | Open the plugin screen. | Five tabs along the bottom: PLAY, SONG, CHORDS, FEEL, SOUND. Violet background, every control labelled. | ☐ |
 | A6 | Play any key. | Sound. If there's none: the track's MIDI input should be your keyboard or All. | ☐ |
 
 ## B. Chords mode (one key = one chord)
@@ -211,6 +211,27 @@ Load each preset from the **Preset** menu (or the Sounds tile), check the settin
 | K7 | Put Chord Stage on two tracks and play both. | Both work; no glitches or dropouts. | ☐ |
 | K8 | Remove Chord Stage from a track and add it again. | It loads with EP Chords. | ☐ |
 | K9 | Shut down with the power button's **shut-down prompt**. Start again. | No "recovered from internal error" message, and Enhancements still on. | ☐ |
+
+## L. SONG page: Song Form
+
+Setup: EP Chords, **Progression: Pop** (C G Am F), Mode **Lock**. Do these in order: each one carries on from the last.
+
+| # | Do | You should see or hear | OK |
+|---|---|---|---|
+| L1 | Open the **SONG** page. | Song Form **Off**, Repeats **3**, PART **-**, NEXT **C**. The picture shows one MAIN box. | ☐ |
+| L2 | Turn **Song Form** through its settings. | The picture changes with each: Step Down, Step Up, Lift Twice, Up a 4th, Bridge, Full Song. | ☐ |
+| L3 | Song Form **Step Down**, Repeats **1**. | PART **Main**, STEP **1/4**. | ☐ |
+| L4 | Press C, G, A, F. | PART changes to **Main in Bb**, NEXT **Bb**. | ☐ |
+| L5 | Press Bb, F, G, Eb. | Bb, F, Gm, Eb. Then PART **Main**, NEXT **C**. | ☐ |
+| L6 | RESTART. Press C, G, A, F twice through. | The second time, the same keys play **Bb F Gm Eb**. | ☐ |
+| L7 | Repeats **2**, Song Form **Bridge**. Press C, G, A, F. | PART goes from **Main 1/2** to **Main 2/2**. | ☐ |
+| L8 | Press C, G, A, F again, then F, G, E, A. | PART **Bridge**; F, G, Em, Am. Then back to **Main 1/2**. | ☐ |
+| L9 | Song Form **Lift Twice**, Repeats **1**. Press C, G, A, F three times. | C G Am F, then Db Ab Bbm Gb, then D A Bm G. | ☐ |
+| L10 | In the middle of a part, tap **RESTART** on PLAY. | PART goes back to the first part, NEXT **C**. | ☐ |
+| L11 | Look at PLAY while a form is on. | PART shows at the bottom right of NEXT, not touching anything else. | ☐ |
+| L12 | Pick a **Prog File**, Song Form **Step Down**, Repeats **1**. Play it through twice with the same keys. | The second time, the file's chords sound a whole step lower, and NOW / NEXT show the new names. | ☐ |
+| L13 | Save the project, load another, reload it. | Song Form and Repeats come back. | ☐ |
+| L14 | Pick a Prog File far down the list with the style on All (Trap 1, for example). | NOW and NEXT show that file's own chords. (Before 1.8, files after the 64th showed another file's names.) | ☐ |
 
 ## Reporting
 

@@ -5,6 +5,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 - **Key + scale correction.** Wrong notes snap to the nearest note in the key (ties go down).
 - **One key = one chord.** Each key plays the diatonic triad (or 7th) on its scale degree.
 - **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
+- **Song Form.** Plays the progression as a song: 1–8 repeats, then a step down or up, a double half-step lift, up a 4th, a bridge, or all of it (**Full Song**). In Lock, a recorded part can repeat the same keys and the chords change key.
 - **Smooth voicing.** Each chord takes the inversion closest to the last one, like the web app's voice leading.
 - **Strum and Arp** follow the MPC tempo. While the transport plays, arp steps land on the MPC's grid.
 - **Bass zone** on the far left (single notes, octaves or root + 5th), kept in key.
@@ -31,7 +32,8 @@ The plugin is an instrument, so it plays its own sound. Plugins on the MPC can't
 
 | Page | Top row | Next rows |
 |---|---|---|
-| **PLAY** | Big NEXT chord (with the preset's STYLE under it), with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
+| **PLAY** | Big NEXT chord (with the preset's STYLE and the Song Form PART under it), with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
+| **SONG** | Song Form, with PART, STEP and NEXT beside it | Repeats, and a picture of the form |
 | **CHORDS** | Split · Upper · Root Bass · Chord Oct | Bass Split · Bass Style · Bass Sound · Bass Level |
 | **FEEL** | Strum · Strum Dir · Arp · Arp Rate | Arp Oct · Arp Gate · Arp Latch · Vel Sens |
 | **SOUND** | Sound · Tone · Chorus · Volume | Attack · Decay · Sustain · Release |
@@ -137,12 +139,12 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. 125 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. 160 checks in all.
 
 ## Honest notes
 
 - **Now / Next refresh.** To get the MPC to redraw it, the plugin bumps the display parameters' values and tells the host they changed (`audioMasterAutomate`), at most every 30 ms and only when the text changes. On the MPC Live III the display updates as you play.
-- **Not ported from the web app:** typing your own progressions (the MPC has no text entry), song form, the drum beat, loop recording, melody-over, the wind controller and MIDI out to other tracks.
+- **Not ported from the web app:** typing your own progressions (the MPC has no text entry), custom song forms with your own sections, the drum beat, loop recording, melody-over, the wind controller and MIDI out to other tracks.
 - **No reverb**, to keep CPU low. Put the MPC's own reverb on the track.
 - **CPU:** up to 16 voices. E.Piano, Piano, Wurli, Bell EP and Organ are table-lookup sines. Pad, Strings, Syn Keys and Syn Pad use 2–3 anti-aliased saws and a filter per voice, so they cost the most. In the simulator the plugin uses well under 1% of a desktop core; expect a few percent on the Live III.
 - Parameter ids and order are fixed now that projects can be saved. New parameters will only be added at the end.

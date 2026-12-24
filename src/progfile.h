@@ -255,6 +255,22 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
     return true;
 }
 
+// A chord name moved by n half steps: root and slash bass respelled, the rest kept (Abmaj9/C down 2 = Gbmaj9/Bb)
+inline std::string moveName(const std::string& name, int n, bool flats)
+{
+    const char* const* names = flats ? kFlat : kSharp;
+    size_t rl = 0; const int root = parseRoot(name, rl);
+    if (root < 0) return name;
+    std::string out = std::string(names[mod12(root + n)]) + name.substr(rl);
+    const size_t slash = out.find('/');
+    if (slash != std::string::npos)
+    {
+        size_t bl = 0; const int b = parseRoot(out.substr(slash + 1), bl);
+        if (b >= 0) out = out.substr(0, slash + 1) + names[mod12(b + n)] + out.substr(slash + 1 + bl);
+    }
+    return out;
+}
+
 // Every *.progression in Content/Progressions, sorted by name (case-insensitive)
 inline std::vector<ProgFile> loadProgFiles()
 {

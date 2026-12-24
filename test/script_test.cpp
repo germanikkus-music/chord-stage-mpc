@@ -10,6 +10,7 @@
 // Build + run: test/run.sh   (exit code 0 = every check passed)
 
 #include "mpc_vst2_abi.h"
+#include "../src/progfile.h"
 
 #include <dlfcn.h>
 #include <cmath>
@@ -443,6 +444,104 @@ int main(int argc, char** argv)
         expectText("House Stabs starts on Am7", p.display("Now / Next"), "- > Am7");
         p.setText("Key", "C"); p.setText("Scale", "Major");
         p.setText("Prog File", "None"); p.setText("Style", "All"); p.setText("Progression", "None"); p.setText("7ths", "Off");
+    }
+
+    std::printf("H2b. Chord names keep their file when there are more than 64 files\n");
+    {
+        cs::Chord c; c.rootPc = 0; bool ok = true;
+        for (int f = 0; f < cs::kMaxFiles; ++f) for (int st : {0, 7, 255}) for (int sh = -12; sh <= 12; ++sh)
+        {
+            c.fileRef = (int16_t)((f << 8) | st); c.shift = (int8_t)sh;
+            const cs::Chord u = cs::Chord::unpack(c.pack());
+            if (u.fileRef != c.fileRef || u.shift != c.shift) ok = false;
+        }
+        expectText("file, step and key change survive", ok ? "yes" : "no", "yes");
+    }
+
+    std::printf("H3. Song Form: repeats, key changes and a bridge\n");
+    {
+        auto play = [&p](int key) { noteOn(key); render(p, 0.3); noteOff(key); render(p, 0.1); return p.display("Now") + " | " + p.display("Part") + " " + p.display("Step") + " | " + p.display("Next"); };
+        auto start = [&p](const char* form, const char* reps, const char* mode) {
+            p.setText("Mode", mode); p.setText("Song Form", form); p.setText("Repeats", reps);
+            p.e->setParameter(p.e, p.idx("Restart"), 1.0f); render(p, 0.1); };
+        p.setText("Prog File", "None"); p.setText("Style", "All"); p.setText("Key", "C"); p.setText("Scale", "Major"); p.setText("7ths", "Off");
+        p.setText("Progression", "Pop"); render(p, 0.05);   // C G Am F
+        expectText("Song Form starts Off", p.display("Song Form"), "Off");
+        expectText("Repeats starts at 3", p.display("Repeats"), "3");
+        expectText("no part when Off", p.display("Part"), "-");
+
+        start("Full Song", "2", "Lock");
+        expectText("Full Song starts", p.display("Part") + " " + p.display("Step") + " " + p.display("Next"), "Main 1/2 1/4 C");
+        play(60); play(67); play(69);
+        expectText("end of pass 1", play(65), "F | Main 2/2 1/4 | C");
+        play(60); play(67); play(69);
+        expectText("then the bridge", play(65), "F | Bridge 1/4 | F");
+        expectText("bridge IV", play(65), "F | Bridge 2/4 | G");
+        expectText("bridge V", play(67), "G | Bridge 3/4 | Em");
+        expectText("bridge iii", play(64), "Em | Bridge 4/4 | Am");
+        expectText("bridge vi, then a step down", play(69), "Am | Main in Bb 1/4 | Bb");
+        chord(p, 58, {46, 58, 62, 65}, "Bb plays Bb F and D");
+        expectText("then F", p.display("Next"), "F");
+        play(65);
+        expectText("Gm", p.display("Next"), "Gm"); play(67);
+        expectText("last chord, then home", play(63), "Eb | Main 1/4 | C");
+        play(60); play(67); play(69);
+        expectText("the form starts over", play(65), "F | Main 1/2 1/4 | C");
+
+        // Lock: a recorded part keeps pressing the home key's keys and the chords move by themselves
+        start("Step Down", "1", "Lock");
+        play(60); play(67); play(69); play(65);
+        expectText("home key C plays Bb", play(60), "Bb | Main in Bb 2/4 | F");
+        expectText("home key G plays F", play(67), "F | Main in Bb 3/4 | Gm");
+        expectText("home key A plays Gm", play(69), "Gm | Main in Bb 4/4 | Eb");
+        expectText("home key F plays Eb, back to the top", play(65), "Eb | Main 1/4 | C");
+        start("Step Down", "1", "Lock");
+        play(60); play(67); play(69); play(65);
+        expectText("Lock still blocks other keys", play(64), "F | Main in Bb 1/4 | Bb");
+
+        start("Lift Twice", "1", "Sloppy");
+        play(60); play(67); play(69);
+        expectText("lift 1", play(65), "F | Main in Db 1/4 | Db");
+        play(61); play(68); play(70);
+        expectText("lift 2", play(66), "Gb | Main in D 1/4 | D");
+        expectText("sharps in D", play(62), "D | Main in D 2/4 | A");
+        start("Step Up", "1", "Chords");
+        play(60); play(67); play(69); play(65);
+        expectText("Chords mode moves on into the new key", play(62), "D | Main in D 2/4 | A");
+        expectText("own chords use the new key", play(64), "Em | Main in D 2/4 | A");
+        start("Up a 4th", "1", "Lock");
+        play(60); play(67); play(69);
+        expectText("up a 4th", play(65), "F | Main in F 1/4 | F");
+
+        // Files: the exact notes move, and so do the names
+        p.setText("Prog File", "Test Eb"); render(p, 0.05);
+        start("Step Down", "1", "Lock");
+        play(63); play(60); play(56);
+        expectText("file, a step down", play(58), "Bb7 | Main in Db 1/4 | Dbmaj7");
+        chord(p, 61, {37, 53, 56, 60}, "file voicing a step down", "Dbmaj7 > Bbmin9");
+        play(58);
+        expectText("slash chord name moves", p.display("Next"), "Gb/Bb");
+        {
+            void* chunk = nullptr; const VstIntPtr n = p.d(effGetChunk, 0, 0, &chunk);
+            std::vector<char> saved((char*)chunk, (char*)chunk + n);
+            p.setText("Song Form", "Off"); p.setText("Repeats", "3");
+            p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data());
+            expectText("project keeps Song Form", p.display("Song Form") + " " + p.display("Repeats"), "Step Down 1");
+            render(p, 0.05);
+        }
+        // Step stays inside the part; turning the form off mid-song goes back to a plain loop
+        p.setText("Prog File", "None"); p.setText("Key", "C"); render(p, 0.05);
+        start("Step Down", "1", "Lock");
+        play(60); play(67); play(69); play(65);
+        p.e->setParameter(p.e, p.idx("Step"), 2.0f / 31.0f); render(p, 0.1);
+        expectText("Step jumps inside the part", p.display("Part") + " " + p.display("Step") + " " + p.display("Next"), "Main in Bb 3/4 Gm");
+        p.setText("Song Form", "Off"); render(p, 0.1);
+        expectText("Off again", p.display("Part"), "-");
+        p.setText("Scale", "Minor"); p.setText("Progression", "Minor Pop"); render(p, 0.05);
+        start("Bridge", "1", "Lock");
+        play(60); play(68); play(63);
+        expectText("minor bridge starts on VI", play(70), "Bb | Bridge 1/4 | Ab");
+        p.setText("Song Form", "Off"); p.setText("Repeats", "3"); p.setText("Progression", "None"); p.setText("Scale", "Major"); render(p, 0.05);
     }
 
     std::printf("I. Every sound: C Am F G with the normal settings (also written to the sounds demo WAV)\n");

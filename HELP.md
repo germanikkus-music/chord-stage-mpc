@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 1.7. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 1.8. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -11,12 +11,13 @@ This guide covers version 1.7. It is also in the repo as a PDF: `docs/Chord-Stag
 3. The PLAY page
 4. The three modes
 5. Progressions and progression files
-6. The CHORDS page
-7. The FEEL page
-8. The SOUND page
-9. Presets
-10. Tips for small keyboards
-11. Troubleshooting
+6. The SONG page: repeats, key changes and a bridge
+7. The CHORDS page
+8. The FEEL page
+9. The SOUND page
+10. Presets
+11. Tips for small keyboards
+12. Troubleshooting
 
 ## 1. Install and update
 
@@ -50,7 +51,7 @@ After installing or updating, **restart the MPC fully** (power off and on). New 
 
 ![The PLAY page](docs/images/play.png)
 
-This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on.
+This is **Gospel Organ** in Sloppy mode with the file Gospel Walkdown picked. An **E** was just played. It isn't the next chord, so it played its own chord (Em) and the progression is still waiting for `Bdim7`: press a **B** to move on. (Taken in version 1.7; 1.8 also shows **PART** at the bottom right of NEXT.)
 
 The top half shows what to play:
 
@@ -61,6 +62,7 @@ The top half shows what to play:
 | **STEP** | Where you are in the progression, for example `4/8`. `-` with no progression. |
 | **RESTART** (button) | Tap it to go back to step 1 of the progression, for example when you've lost your place. NOW clears and NEXT shows the first chord. |
 | **STYLE** (small, bottom of NEXT) | The preset's style, for example `Neo Soul & R&B`. Progression and Prog File only offer progressions and files of this style. `All` offers everything. |
+| **PART** (small, bottom of NEXT) | Which part of the song you're in, for example `Main 2/3` or `Bridge`. `-` when Song Form is Off. See section 6. |
 
 The controls below:
 
@@ -182,7 +184,41 @@ To play one:
 
 **MIDI chord clips** (from Splice packs and the like) can be turned into progression files on a computer with `tools/midi2progression.py` (see the README).
 
-## 6. The CHORDS page
+## 6. The SONG page: repeats, key changes and a bridge
+
+![The SONG page](docs/images/song.png)
+
+This picture was drawn on a computer from the plugin's own screen files, with nothing playing yet.
+
+A progression normally loops the same way forever. **Song Form** plays it as a song instead: a few times as written, then a change, then back to the top. It works with built-in progressions and progression files.
+
+| Control | What it does |
+|---|---|
+| **Song Form** | What happens after the repeats (below). Off: the progression just loops. |
+| **Repeats** | How many times the progression plays before the change, 1 to 8. |
+
+| Song Form | What plays |
+|---|---|
+| **Off** | The progression, looping |
+| **Step Down** | Main × Repeats, then once a whole step lower |
+| **Step Up** | Main × Repeats, then once a whole step higher |
+| **Lift Twice** | Main × Repeats, then once a half step higher, then once another half step higher |
+| **Up a 4th** | Main × Repeats, then once in the key a 4th higher |
+| **Bridge** | Main × Repeats, then a bridge |
+| **Full Song** | Main × Repeats, bridge, a whole step down, then once at home |
+
+- **Main** is the whole progression. After the last part, the song starts over.
+- **The bridge** is four chords of the key: IV V iii vi, or VI VII iv v in a minor key. In C major that's F G Em Am.
+- **The progression moves on when you play the next chord,** the same as without Song Form. **PART** and **STEP** show where you are, and NEXT shows the new key's chords, for example `Main in Bb`.
+- **RESTART**, and pressing Play from the start of the sequence, go back to the first part. The Step knob moves inside the part you're in.
+- **Projects** remember Song Form and Repeats. Loading a preset turns Song Form Off.
+
+**With a recorded part, use Lock mode.** In Lock, a part that has moved key can be played with the new key's keys or the same keys as before. So you can copy your recorded clip along the song and the chords change key by themselves. Two things to know:
+
+- **Your clip should go through the whole progression,** ending on its last chord. A 12-chord clip over an 8-chord progression drifts out of step, and Lock stays silent until the keys line up again.
+- **The bridge has its own chords,** so record its four keys where it comes in. NEXT names them.
+
+## 7. The CHORDS page
 
 ![The CHORDS page](docs/images/chords.png)
 
@@ -199,7 +235,7 @@ To play one:
 
 The keyboard picture below the controls shows the three zones: **BASS** below Bass Split, **CHORDS** in the middle (one key = one chord) and **UPPER** from Split up.
 
-## 7. The FEEL page
+## 8. The FEEL page
 
 ![The FEEL page](docs/images/feel.png)
 
@@ -218,7 +254,7 @@ When Arp is on, it takes priority over Strum.
 
 The picture below the controls shows the current Arp pattern as notes on a grid. With Arp Off it shows the chord played all at once ("plays the chord").
 
-## 8. The SOUND page
+## 9. The SOUND page
 
 ![The SOUND page](docs/images/sound.png)
 
@@ -250,7 +286,7 @@ The picture below the controls changes with **Sound**: a drawing of the instrume
 
 MIDI from your keyboard: the **sustain pedal**, **pitch bend** (±2 semitones) and **All Notes Off** work.
 
-## 9. Presets
+## 10. Presets
 
 Chord Stage's 18 presets are MPC preset files, sorted into three folders: **Keys**, **Pads** and **Synth**. Open them like the MPC's own instruments:
 
@@ -280,7 +316,7 @@ A `*` after the name means you've changed something since loading it. Presets yo
 | Keys | Reggaeton Keys | Reggaeton & Latin | Piano, A minor, Sloppy, Minor Pop |
 | Keys | Other Music | Other | E.Piano, Sloppy; for the files that fit no style |
 
-## 10. Tips for small keyboards
+## 11. Tips for small keyboards
 
 On a two-octave keyboard (like the PopuPiano), keys go further with these:
 
@@ -289,7 +325,7 @@ On a two-octave keyboard (like the PopuPiano), keys go further with these:
 - **Lock mode** is the easiest way to play through a progression: you only need to find one letter at a time, and near misses still count.
 - **Arp Latch** keeps an arp going while your hand moves to the next chord.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Problem | What to check |
 |---|---|
@@ -298,6 +334,7 @@ On a two-octave keyboard (like the PopuPiano), keys go further with these:
 | A key plays nothing in Lock | It isn't the next chord's root or a half step from it. Look at NEXT. |
 | A new progression file doesn't show | Reload the plugin or the project. Check the file ends in `.progression` and is in `Content/Progressions`. Check STYLE: a file only shows in its own style (section 5), or in a preset whose style is All. |
 | Progression shows `- 5` or Prog File shows `Empty 3` | You've turned past the last one of the preset's style. Turn back. |
+| A recorded part goes silent when it repeats (Lock) | The clip doesn't end on the progression's last chord, or it has reached the bridge. See section 6. |
 | Low keys play single notes, not chords | The preset has a bass zone (Gospel Organ and Blues Lock do, below C3). Play higher, or turn **Bass Split** Off on the CHORDS page. |
 | "Recovered from internal error" after an update | The plugin was replaced while the MPC was using it. Turn Enhancements back on and restart. Next time, see **Updating over the network** in section 1. |
 | Lost your place in a progression | Tap **RESTART** on the PLAY page (or turn Step to 1). |

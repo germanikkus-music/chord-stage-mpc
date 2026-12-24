@@ -78,6 +78,9 @@ enum P
     kNext,         // read-only display: the chord to play next (the PLAY page's centerpiece)
     kRestart,      // one-shot button: back to step 1 of the progression (the plugin sets it back to Off)
     kStyle,        // All / Pop / Neo Soul & R&B ...: which progressions and files Progression / Prog File offer
+    kForm,         // Song Form: Off, or the progression played as a song (repeats, key changes, a bridge)
+    kRepeats,      // how many times Main plays before the form moves on
+    kPart,         // read-only display: the Song Form part you're in
     kNumParams
 };
 
@@ -156,6 +159,11 @@ public:
         // Set by the presets: "Keys - Neo Soul Lock" offers only Neo Soul & R&B progressions and files
         addParam(choiceParam("style", "Style", std::vector<std::string>(kStyleNames, kStyleNames + kNumStyles), 0));
 
+        std::vector<std::string> forms; for (int i = 0; i < kNumForms; ++i) forms.push_back(kForms[i].name);
+        addParam(choiceParam("form", "Song Form", forms, 0));
+        addParam(intParam("repeats", "Repeats", 1, kMaxRepeats, 3));
+        Param pp = intParam("part", "Part", 0, 1000, 0); pp.automatable = false; addParam(pp);
+
         files_ = loadProgFiles();
         for (int st = 0; st < kNumStyles; ++st)
         {
@@ -178,7 +186,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1710;
+        i.version = 1800;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -192,7 +200,7 @@ public:
         engine_.reset();
         for (auto& h : keyDown_) h = false;
         npending_ = 0; arp_.on = false; pedal_ = false;
-        prevUpper_.count = 0; progPos_ = 0; nowChord_ = Chord(); lastDegree_ = -1;
+        prevUpper_.count = 0; toStart();
         lastStepSeen_ = getInt(kStep);
         cacheKey_ = -1; cacheProg_ = -1; cacheFile_ = -2; justReset_ = true;
         displayDirty_ = true;
@@ -213,6 +221,20 @@ public:
         {
             Key k; k.root = keyA_.load(std::memory_order_relaxed); k.scale = scaleA_.load(std::memory_order_relaxed);
             out = chordName(k, Chord::unpack((index == kNow ? nowA_ : nextA_).load(std::memory_order_relaxed)));
+            return true;
+        }
+        if (index == kPart)
+        {
+            const uint32_t v = partA_.load(std::memory_order_relaxed);   // see publishDisplay
+            const int pass = (int)(v & 15), passes = (int)((v >> 4) & 15), shift = (int)((v >> 8) & 31) - 16;
+            if (!(v & (1u << 31))) out = "-";
+            else if (v & (1u << 30)) out = "Bridge";
+            else if (shift != 0)
+            {
+                Key k; k.root = mod12(keyA_.load(std::memory_order_relaxed) + shift); k.scale = scaleA_.load(std::memory_order_relaxed);
+                out = std::string("Main in ") + (k.usesFlats() ? kFlat : kSharp)[k.root];   // spelled like its chords
+            }
+            else out = passes > 1 ? "Main " + std::to_string(pass + 1) + "/" + std::to_string(passes) : std::string("Main");
             return true;
         }
         if (index == kFile)
@@ -268,7 +290,7 @@ public:
         // Transport: from-the-top restart sends the progression back to step 1
         const mpc::Transport& t = ctx.transport;
         const bool playing = t.valid && t.playing;
-        if (playing && !wasPlaying_ && t.ppqValid && t.ppqPos < 0.25) { progPos_ = 0; displayDirty_ = true; }
+        if (playing && !wasPlaying_ && t.ppqValid && t.ppqPos < 0.25) { progPos_ = 0; nowShift_ = 0; displayDirty_ = true; }
         wasPlaying_ = playing;
         bpm_ = mpc::dsp::safeBpm(t.tempoValid ? t.bpm : 120.0);
         synced_ = playing && t.ppqValid;
@@ -325,18 +347,27 @@ private:
         if (file_) prog = 1000 + file;
         if (key_.root != cacheKey_ || key_.scale != cacheScale_ || prog != cacheProg_)
         {
-            if (prog != cacheProg_ || key_.root != cacheKey_) { progPos_ = 0; nowChord_ = Chord(); lastDegree_ = -1; }
+            if (prog != cacheProg_ || key_.root != cacheKey_) toStart();
             cacheKey_ = key_.root; cacheScale_ = key_.scale; cacheProg_ = prog;
             prevUpper_.count = 0; displayDirty_ = true;
         }
         prog_ = &progs_[file_ ? 0 : prog];
+        const int form = mpc::clamp(getInt(kForm), 0, kNumForms - 1), reps = mpc::clamp(getInt(kRepeats), 1, kMaxRepeats);
+        if (form != form_ || reps != repeats_)
+        {
+            // Changed while playing: stay on the same chord when it is one of Main's, in the first pass
+            const FormSpot s = spot(progPos_);
+            form_ = form; repeats_ = reps;
+            progPos_ = (s.bridge || s.idx >= mainLen()) ? 0 : s.idx;
+            nowShift_ = 0; displayDirty_ = true;
+        }
         if (progPos_ >= progLen()) progPos_ = 0;
         // Restart button: back to step 1, NOW cleared, and the button pops back up
         if (getBool(kRestart))
         {
             values_[kRestart]->store(0.0f, std::memory_order_relaxed);
             notifyHostParameterChanged(kRestart);
-            progPos_ = 0; nowChord_ = Chord(); lastDegree_ = -1; prevUpper_.count = 0;
+            toStart(); prevUpper_.count = 0;
             stepMoved_ = true; displayDirty_ = true;
         }
         // Step turned by the user: jump there
@@ -344,7 +375,11 @@ private:
         if (st != lastStepSeen_)
         {
             lastStepSeen_ = st;
-            if (progLen() > 0) { progPos_ = (st - 1) % progLen(); displayDirty_ = true; }
+            if (progLen() > 0)   // within the Song Form part you're in
+            {
+                const FormSpot s = spot(progPos_);
+                progPos_ += (st - 1) % s.len - s.idx; displayDirty_ = true;
+            }
         }
         const bool sev = getBool(kSevenths);
         if (sev != cacheSev_) { cacheSev_ = sev; displayDirty_ = true; }
@@ -395,25 +430,27 @@ private:
         const float amp = velAmp(vel);
         const int bassSplit = getInt(kBassSplit), split = getInt(kSplit);
 
+        const Key home = shifted(nowShift_);   // the key of the Song Form part being played
+
         // Bass zone
         if (bassSplit > 0 && note < kSplitBase + bassSplit)
         {
             const int top = kSplitBase + bassSplit - 1;
             int shift = 0; while (top - shift > 52) shift += 12;   // keep the zone in bass range (top key <= E3)
-            const int b = key_.snapNearest(note) - shift;
+            const int b = home.snapNearest(note) - shift;
             const int style = getInt(kBassStyle);
             const bool own = getInt(kBassSound) == 0;
             const float a = amp * get(kBassLevel) * 0.0125f;
             const int snd = own ? kBass : mainSound_;
             if (style == 1) engine_.start(b - 12, a * 0.8f, snd, note);
             engine_.start(b, a, snd, note);
-            if (style == 2) engine_.start(key_.snapNearest(b + 7), a * 0.8f, snd, note);
+            if (style == 2) engine_.start(home.snapNearest(b + 7), a * 0.8f, snd, note);
             return;
         }
         // Upper zone, melody
         if (split > 0 && note >= kSplitBase + split && getInt(kUpper) == 0)
         {
-            engine_.start(key_.snapNearest(note), amp, mainSound_, note);
+            engine_.start(home.snapNearest(note), amp, mainSound_, note);
             return;
         }
 
@@ -422,8 +459,8 @@ private:
         const bool sev = getBool(kSevenths);
         const int len = progLen();
         Notes exact;
-        const int pcs[2] = {mod12(note), mod12(key_.snapNearest(note))};
-        auto matches = [&pcs](const Chord& c) { return c.rootPc == pcs[0] || c.rootPc == pcs[1]; };
+        // Wrong notes snap in the key of the chord's own part
+        auto matches = [this, note](const Chord& c) { return c.rootPc == mod12(note) || c.rootPc == mod12(shifted(c.shift).snapNearest(note)); };
         // A near miss: the key is a half step from the root. Roots outside the key (Abmin7 in
         // F major) can't be reached by snapping, because the keys around them are in the key.
         auto near = [note](const Chord& c) { const int d = mod12(note - c.rootPc); return d == 1 || d == 11; };
@@ -433,7 +470,12 @@ private:
             const Chord c = progChord(progPos_, sev, &exact);
             const int64_t now = clock_ + curPos_;
             const bool sameHand = now - lockAt_ < (int64_t)(0.15 * sampleRate());   // keys landing right after it are the same hand
-            if (!(matches(c) || near(c)) || sameHand) return;   // silent
+            // In a part that has moved key, the key you'd press in the home key works too, so a recorded
+            // part can simply repeat and the chords move by themselves
+            Chord un = c; un.rootPc = (int8_t)mod12(c.rootPc - c.shift); un.shift = 0;
+            const bool hit = matches(c) || near(c) || (c.shift != 0 && (matches(un) || near(un)));
+            if (!hit || sameHand) return;   // silent
+            nowShift_ = c.shift;
             lockAt_ = now;
             advance(1);
             playChord(c, note, amp, &exact);
@@ -447,17 +489,27 @@ private:
                 {
                     const Chord c = progChord((progPos_ + k) % len, sev, &exact);
                     if (pass == 0 ? !matches(c) : !near(c)) continue;
+                    nowShift_ = c.shift;
                     advance(k + 1);
                     playChord(c, note, amp, &exact);
                     return;
                 }
         }
         // One key = one chord
-        const Chord c = key_.diatonic(key_.degreeOf(note), sev);
+        Chord c = diatonicIn(nowShift_, note, sev);
+        int near0 = home.snapNearest(note);
         if (len > 0)   // playing the expected chord (or the one after it) moves the progression on
             for (int k = 0; k < (len < 2 ? len : 2); ++k)
-                if (progChord((progPos_ + k) % len, sev, nullptr).sameAs(c)) { advance(k + 1); break; }
-        playChord(c, key_.snapNearest(note), amp);
+            {
+                const Chord want = progChord((progPos_ + k) % len, sev, nullptr);
+                if (want.shift != nowShift_ && want.rootPc == mod12(note))   // the first chord of a part in another key
+                {
+                    const Chord moved = diatonicIn(want.shift, note, sev);
+                    if (want.sameAs(moved)) { c = moved; near0 = note; nowShift_ = want.shift; advance(k + 1); break; }
+                }
+                if (want.sameAs(c)) { nowShift_ = want.shift; advance(k + 1); break; }
+            }
+        playChord(c, near0, amp);
     }
 
     void advance(int k)
@@ -468,21 +520,40 @@ private:
         displayDirty_ = true;
     }
 
-    int progLen() const { return file_ ? (int)file_->chords.size() : prog_->n; }
+    void toStart() { progPos_ = 0; nowShift_ = 0; nowChord_ = Chord(); lastDegree_ = -1; }
+    int mainLen() const { return file_ ? (int)file_->chords.size() : prog_->n; }
+    int progLen() const { return formLen(form_, repeats_, mainLen()); }   // the whole Song Form
+    FormSpot spot(int pos) const { return formSpot(form_, repeats_, mainLen(), pos); }
+    Key shifted(int n) const { Key k = key_; k.root = mod12(k.root + n); return k; }
+    // A chord moved to another key is spelled the way that key spells
+    static void spellIn(Chord& c, const Key& k) { if (c.spell == kSpellKey) c.spell = k.usesFlats() ? kSpellFlat : kSpellSharp; }
+    Chord diatonicIn(int shift, int note, bool sev) const
+    {
+        const Key k = shifted(shift);
+        Chord c = k.diatonic(k.degreeOf(note), sev);
+        if (shift != 0) spellIn(c, k);
+        return c;
+    }
 
-    // Chord i of the current progression; for a file, `exact` gets the file's notes
+    // Chord i of the song (the progression, when Song Form is Off); for a file, `exact` gets the file's notes
     Chord progChord(int i, bool sev, Notes* exact) const
     {
+        if (exact) exact->count = 0;
+        const FormSpot s = spot(i);
+        if (s.bridge) return key_.diatonic(bridgeDegree(key_, s.idx), sev);
         if (file_)
         {
-            const FileChord& fc = file_->chords[(size_t)i];
+            const FileChord& fc = file_->chords[(size_t)s.idx];
             Chord c = fc.chord;
-            c.fileRef = (int16_t)((cacheFile_ << 8) | i);
-            if (exact) { exact->count = 0; for (int k = 0; k < fc.count; ++k) exact->push(fc.notes[k]); }
+            c.rootPc = (int8_t)mod12(c.rootPc + s.shift); c.shift = (int8_t)s.shift;
+            c.fileRef = (int16_t)((cacheFile_ << 8) | s.idx);
+            if (exact) for (int k = 0; k < fc.count; ++k) exact->push(fc.notes[k] + s.shift);
             return c;
         }
-        if (exact) exact->count = 0;
-        return stepChord(prog_->steps[i], key_, sev);
+        const Key k = shifted(s.shift);
+        Chord c = stepChord(prog_->steps[s.idx], k, sev);
+        if (s.shift != 0) { c.shift = (int8_t)s.shift; spellIn(c, k); }
+        return c;
     }
 
     std::string chordName(const Key& k, const Chord& c) const
@@ -490,8 +561,11 @@ private:
         if (c.valid() && c.fileRef >= 0)
         {
             const size_t f = (size_t)(c.fileRef >> 8), st = (size_t)(c.fileRef & 255);
-            if (f < files_.size() && st < files_[f].chords.size()) return files_[f].chords[st].name;
-            return "?";
+            if (f >= files_.size() || st >= files_[f].chords.size()) return "?";
+            const std::string& n = files_[f].chords[st].name;
+            if (c.shift == 0) return n;
+            Key moved = k; moved.root = mod12(k.root + c.shift);
+            return moveName(n, c.shift, moved.usesFlats());
         }
         return k.name(c);
     }
@@ -683,17 +757,20 @@ private:
         Chord next;
         if (progLen() > 0) next = progChord(progPos_, sev, nullptr);
         else if (lastDegree_ >= 0) next = key_.diatonic(kNextDegree[lastDegree_], sev);
+        const FormSpot sp = spot(progPos_);   // STEP counts inside the part; PART says which one
+        const uint32_t part = (form_ == 0 || progLen() <= 0) ? 0u
+            : (1u << 31) | (sp.bridge ? 1u << 30 : 0u) | (uint32_t)sp.pass | ((uint32_t)sp.passes << 4) | ((uint32_t)(sp.shift + 16) << 8);
         const bool changed = keyA_.load() != key_.root || scaleA_.load() != key_.scale || nowA_.load() != nowChord_.pack()
-                          || nextA_.load() != next.pack() || lenA_.load() != progLen() || posA_.load() != progPos_;
+                          || nextA_.load() != next.pack() || lenA_.load() != sp.len || posA_.load() != sp.idx || partA_.load() != part;
         keyA_.store(key_.root); scaleA_.store(key_.scale);
         nowA_.store(nowChord_.pack()); nextA_.store(next.pack());
-        lenA_.store(progLen()); posA_.store(progPos_);
+        lenA_.store(sp.len); posA_.store(sp.idx); partA_.store(part);
         if (quietPublish_) { quietPublish_ = false; stepMoved_ = false; return; }
         if (!changed && !stepMoved_) return;
 
         // Bump the display parameter so the host re-reads its text
         nowNextCounter_ = (nowNextCounter_ + 1) % 1000;
-        for (int d : {(int)kNowNext, (int)kNow, (int)kNext})
+        for (int d : {(int)kNowNext, (int)kNow, (int)kNext, (int)kPart})
         {
             values_[d]->store(param(d).toNormalised((float)nowNextCounter_), std::memory_order_relaxed);
             notifyHostParameterChanged(d);
@@ -701,7 +778,7 @@ private:
         if (stepMoved_ && progLen() > 0)
         {
             stepMoved_ = false;
-            const int shown = progPos_ + 1 > kMaxSteps ? kMaxSteps : progPos_ + 1;   // long files: the knob tops out at 32
+            const int shown = sp.idx + 1 > kMaxSteps ? kMaxSteps : sp.idx + 1;   // long files: the knob tops out at 32
             values_[kStep]->store(param(kStep).toNormalised((float)shown), std::memory_order_relaxed);
             lastStepSeen_ = shown;
             notifyHostParameterChanged(kStep);
@@ -719,6 +796,7 @@ private:
     int cacheFile_ = -2; bool justReset_ = true;
     Key key_;
     int cacheKey_ = -1, cacheScale_ = -1, cacheProg_ = -1; bool cacheSev_ = false;
+    int form_ = 0, repeats_ = 3, nowShift_ = 0;   // nowShift_: how far the part you last played in has moved key
     int progPos_ = 0, lastStepSeen_ = 1, lastDegree_ = -1, mainSound_ = 0;
     bool quietPublish_ = false;
     bool stepMoved_ = false, displayDirty_ = true, pedal_ = false, wasPlaying_ = false, strumAlt_ = false, synced_ = false;
@@ -735,7 +813,7 @@ private:
 
     // Read by the UI thread in formatValue()
     std::atomic<int> keyA_{0}, scaleA_{0}, lenA_{0}, posA_{0};
-    std::atomic<uint32_t> nowA_{0}, nextA_{0};
+    std::atomic<uint32_t> nowA_{0}, nextA_{0}, partA_{0};
 };
 
 } // namespace

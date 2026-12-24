@@ -6,6 +6,8 @@ The PLAY page in ui.json leaves its first two rows empty; this script puts there
     NEXT  the chord to play next            (parameter "Next", very large, accent colour)
     STEP  where you are in the progression  (parameter "Step")
     STYLE the preset's style                 (parameter "Style", small, in the NEXT panel)
+    PART  the Song Form part you're in       (parameter "Part", small, in the NEXT panel)
+The SONG page gets PART and NEXT the same way, large, beside its two controls.
 Each is a Label of type "Value" bound to its parameter, so the MPC redraws it whenever the
 plugin reports the parameter changed.
 
@@ -62,7 +64,7 @@ def main():
         sys.exit("build/params.json is missing: run tools/build.py once first")
     params = json.load(open(params_path))["params"]
     handle = {p["name"]: "Parameter %d" % p["index"] for p in params}
-    for need in ("Now", "Next", "Step", "Restart", "Style"):
+    for need in ("Now", "Next", "Step", "Restart", "Style", "Part"):
         if need not in handle:
             sys.exit("parameter %s not found in build/params.json" % need)
 
@@ -97,9 +99,20 @@ def main():
             # progressions and files the Progression / Prog File dials offer
             label("style heading", "Name", "474 266 90 30", 24, MUTED, param_handle=handle["Style"], case="Upper Case"),
             label("style value", "Value", "552 266 360 30", 26, WHITE, param_handle=handle["Style"]),
+            label("part heading", "Name", "930 266 80 30", 24, MUTED, param_handle=handle["Part"], case="Upper Case"),
+            label("part value", "Value", "1000 266 250 30", 26, WHITE, param_handle=handle["Part"]),
             # Restart: a one-button group bound to the Restart switch. Tapping sets it On; the plugin goes
             # back to step 1 and sets it Off again, so the picture pops back. Last, so nothing covers its taps.
             restart_button(handle["Restart"]),
+        ]
+        song = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "SONG")
+        song["componentDefinition"]["componentsData"] += [
+            label("song part heading", "Name", "370 50 400 34", 26, MUTED, param_handle=handle["Part"], case="Upper Case"),
+            label("song part value", "Value", "370 90 440 120", 84, WHITE, "SemiBold", param_handle=handle["Part"]),
+            label("song step heading", "Name", "370 222 80 34", 26, MUTED, param_handle=handle["Step"], case="Upper Case"),
+            label("song step value", "Value", "450 214 200 50", 40, WHITE, param_handle=handle["Step"]),
+            label("song next heading", "Name", "820 50 420 34", 26, ACCENT, "SemiBold", param_handle=handle["Next"], case="Upper Case"),
+            label("song next value", "Value", "820 90 430 120", 100, ACCENT, "Bold", param_handle=handle["Next"]),
         ]
         for img in ("restart_on.png", "restart_off.png"):
             shutil.copy(os.path.join(PROJECT, "assets", img), os.path.join(tmp, img))

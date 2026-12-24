@@ -5,9 +5,10 @@
 
 Look: a violet stage, the same as the Sounds tile. Spotlight glows, panels under the Q-Link groups, violet
 line art that glows.
-  page_play.png, page_chords.png, page_feel.png, page_sound.png   1280 x 628 page backgrounds
+  page_play.png, page_song.png, page_chords.png, page_feel.png, page_sound.png   1280 x 628 page backgrounds
   sound_strip.png   9 frames, one per Sound: a drawing of the instrument with its name (SOUND page)
   arp_strip.png     5 frames, one per Arp setting: the notes it plays, as dots on a grid (FEEL page)
+  form_strip.png    7 frames, one per Song Form: its parts in order (SONG page)
   zones.png         the keyboard map: bass zone, chord zone, upper zone (CHORDS page)
 """
 
@@ -73,6 +74,13 @@ def pages():
     c.panel((452, 30, 803, 274), radius=14, fill="00000000", outline="2a9b63ff")
     group_panels(c, (2, 3))
     c.save(os.path.join(OUT, "page_play.png"))
+
+    # SONG: two controls in column 1, the PART / NEXT display beside them, the form's picture below
+    c = page_base()
+    group_panels(c, (0, 1), cols=(0,))
+    c.panel((342, 35, 919, 278), radius=18, fill="cc160e30", outline="889b63ff", width=1.5, shadow=10)
+    display_frame(c, (ZONES_X - 6, ROWS34_Y - 10, ZONES_W + 12, ROWS34_H + 20))
+    c.save(os.path.join(OUT, "page_song.png"))
 
     for name in ("chords", "feel", "sound"):
         c = page_base()
@@ -297,12 +305,43 @@ def zones():
     c.save(os.path.join(OUT, "zones.png"))
 
 
+# ---- Song Form: the parts in order ----------------------------------------------------------------------------
+def form_strip():
+    main = ("MAIN", "x Repeats", "")
+    forms = [                               # the order of kForms in src/theory.h
+        ("Off", "the progression loops", [("MAIN", "loops", "")]),
+        ("Step Down", "repeat, then once a whole step lower", [main, ("MAIN", "whole step down", "d")]),
+        ("Step Up", "repeat, then once a whole step higher", [main, ("MAIN", "whole step up", "u")]),
+        ("Lift Twice", "repeat, then up a half step, and again", [main, ("MAIN", "half step up", "u"), ("MAIN", "another half", "uu")]),
+        ("Up a 4th", "repeat, then once in the key a 4th higher", [main, ("MAIN", "up a 4th", "uu")]),
+        ("Bridge", "repeat, then a 4-chord bridge", [main, ("BRIDGE", "4 chords", "b")]),
+        ("Full Song", "repeat, bridge, a step down, then home", [main, ("BRIDGE", "4 chords", "b"), ("MAIN", "whole step down", "d"), ("MAIN", "home", "")]),
+    ]
+    frames = []
+    for name, desc, parts in forms:
+        c = frame_canvas(ZONES_W, ROWS34_H)
+        c.text(name, 40, 14, size=38, colour=INK, weight="SemiBold", glow=6)
+        c.text(desc, 330, 28, size=24, colour=MUTED)
+        w, gap = 262, 36
+        for i, (title, sub, k) in enumerate(parts):
+            x = 40 + i * (w + gap)
+            y = 118 + {"d": 18, "u": -16, "uu": -34}.get(k, 0)
+            c.panel((x, y, w, 92), radius=14, fill="ff3b2470" if k != "b" else "ff4a2350", outline=PINK if k == "b" else VIOLET, width=2.0)
+            c.text(title, x + w / 2, y + 10, size=30, colour=INK, weight="SemiBold", anchor="ma")
+            c.text(sub, x + w / 2, y + 52, size=22, colour=MUTED, anchor="ma")
+            if i:                            # an arrow from the part before
+                c.polygon([(x - gap + 10, 154), (x - gap + 10, 174), (x - gap + 25, 164)], fill=VIOLET)
+        frames.append(c.image())
+    A.film_strip(frames, os.path.join(OUT, "form_strip.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     pages()
     sound_strip()
     arp_strip()
     zones()
+    form_strip()
     restart_button(False)
     restart_button(True)
     for f in sorted(os.listdir(OUT)):
