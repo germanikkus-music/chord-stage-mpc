@@ -121,6 +121,8 @@ def main():
                 break
         else:
             print("tempo: none in the chart")
+    if any("section" in c for c in chords):  # the desktop Chord Stage opens it with the chords laid out on the keys
+        song.setdefault("chordStage", {})["songKeys"] = True
     path = os.path.join(a.out or os.path.dirname(os.path.abspath(a.chart)), head["title"].replace("/", "-") + ".progression")
     json.dump({"progression": song}, open(path, "w"), indent=2)
     for c in chords:
