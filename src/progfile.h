@@ -45,8 +45,8 @@ struct ProgFile
     std::vector<FileChord> chords;
     bool song = false;                  // its chords are in named sections: a song for Free Play
     int bpm = 0;                        // the song's tempo, 0 = the file doesn't say
-    // Free Play: each section's different chords (indexes into chords) in the order they first
-    // come. A section that comes back is listed once; a file with no sections has one, "All".
+    // Free Play: each section's chords (indexes into chords) in song order. A section that comes
+    // back adds to the first one; a file with no sections has one, "All".
     struct Section { std::string name; std::vector<int> steps; };
     std::vector<Section> sections;
 };
@@ -273,9 +273,7 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
         ProgFile::Section* s = nullptr;
         for (auto& x : out.sections) if (x.name == name) s = &x;
         if (!s) { out.sections.push_back({name, {}}); s = &out.sections.back(); }
-        bool have = false;
-        for (int j : s->steps) if (out.chords[(size_t)j].name == out.chords[i].name) have = true;
-        if (!have) s->steps.push_back((int)i);
+        s->steps.push_back((int)i);
     }
     return true;
 }

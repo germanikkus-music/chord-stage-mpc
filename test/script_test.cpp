@@ -608,9 +608,9 @@ int main(int argc, char** argv)
         p.setText("Mode", "Chords"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
     }
 
-    std::printf("H6. Free Play: a song's own chords on the white keys, by section\n");
+    std::printf("H6. Free Play: a song's own chords from their root keys, by section\n");
     {
-        auto keysLine = [&p]() { std::string s; for (int i = 1; i <= 14; ++i) s += (i > 1 ? " " : "") + p.display(("Key " + std::to_string(i)).c_str()); return s; };
+        auto keysLine = [&p]() { std::string s; for (int i = 1; i <= 12; ++i) s += (i > 1 ? " " : "") + p.display(("Key " + std::to_string(i)).c_str()); return s; };
         auto section = [&p](int i) { p.e->setParameter(p.e, p.idx("Section"), (float)i / 100.0f); render(p, 0.1); };
         p.setText("Style", "Free Play"); p.setText("Mode", "Free"); p.e->setParameter(p.e, p.idx("Prog File"), 0.01f); render(p, 0.1);
         expectText("only songs are offered", p.display("Prog File"), "Gymnopedie No 1");
@@ -623,33 +623,49 @@ int main(int argc, char** argv)
         expectText("Section and the keys are redrawn", gMoves[p.idx("Section")] > was && gMoves[p.idx("Key 1")] > cellsWas ? "yes" : "no", "yes");
         expectText("key from the song", p.display("Key") + " " + p.display("Scale"), "G Major");
         expectText("tempo from the song", p.display("Song BPM"), "96");
-        expectText("first section", p.display("Section") + " " + p.display("Part") + " " + p.display("Step") + " " + p.display("Next"), "Verse Verse - Free");
-        expectText("9 chords in song order, each once", keysLine(), "G D/F# Em7 G/D Cmaj7 G/B Am7 D7sus4 D7 - - - - -");
-        chord(p, 48, {43, 59, 62, 67}, "first white key: G", "G > Free");
-        expectText("key 1 lights", p.display("Free Key"), "1");
-        chord(p, 60, {50, 57, 60, 62, 67}, "8th white key: D7sus4");
-        expectText("key 8 lights", p.display("Free Key"), "8");
-        chord(p, 50, {42, 57, 62, 66}, "2nd white key: D/F#");
-        chord(p, 50, {42, 57, 62, 66}, "again, as often as you like");
-        chord(p, 62, {50, 57, 60, 62, 66}, "9th: D7");
-        chord(p, 64, {}, "10th: nothing there, silent");
-        chord(p, 49, {}, "a black key is silent");
-        chord(p, 72, {43, 59, 62, 67}, "two octaves up: G again");
-        chord(p, 24, {43, 59, 62, 67}, "two octaves down: G again");
-        chord(p, 36, {50, 57, 60, 62, 67}, "one octave down: the 8th chord");
-        p.setText("First Key", "C4"); render(p, 0.1);
-        chord(p, 60, {43, 59, 62, 67}, "First Key C4: G is on C4");
-        p.setText("First Key", "C3"); render(p, 0.1);
+        auto lights = [&p]() { return p.display("Free Key") + " " + p.display("Next Key"); };
+        expectText("first section", p.display("Section") + " " + p.display("Part") + " " + p.display("Step") + " " + p.display("Next") + " " + lights(), "Verse Verse 1/13 G 0 8");
+        expectText("each chord on its root key (keys C to B)", keysLine(), "Cmaj7 - D/F# - Em7 - - G - Am7 - -");
+        const int stepWas = gMoves[p.idx("Step")], cWas = gMoves[p.idx("Key 1")], gWas = gMoves[p.idx("Key 8")];
+        chord(p, 55, {43, 59, 62, 67}, "G key: G", "G > D/F#");
+        expectText("the G key moves on to its next chord", keysLine(), "Cmaj7 - D/F# - Em7 - - G/D - Am7 - -");
+        expectText("G lit, D up next", lights() + " " + p.display("Step"), "8 3 2/13");
+        expectText("only the key that changed is redrawn", gMoves[p.idx("Step")] > stepWas && gMoves[p.idx("Key 8")] > gWas && gMoves[p.idx("Key 1")] == cWas ? "yes" : "no", "yes");
+        chord(p, 50, {42, 57, 62, 66}, "D key: D/F#, by its root, not its bass");
+        chord(p, 76, {40, 59, 62, 64, 67}, "E in any octave: Em7");
+        chord(p, 43, {50, 59, 62, 67}, "G: now G/D");
+        chord(p, 72, {48, 59, 64, 67}, "C: Cmaj7");
+        chord(p, 55, {47, 59, 62, 67}, "G: G/B");
+        chord(p, 57, {45, 57, 60, 64, 67}, "A: Am7");
+        chord(p, 62, {50, 57, 60, 62, 67}, "D: D7sus4");
+        chord(p, 62, {50, 57, 60, 62, 66}, "D: D7");
+        chord(p, 60, {48, 59, 64, 67}, "jump back to C: Cmaj7");
+        chord(p, 67, {47, 59, 62, 67}, "the song carries on from there: G/B");
+        chord(p, 54, {}, "F#, the bass of D/F#: silent");
+        chord(p, 65, {}, "F: no chord there, silent");
+        chord(p, 71, {}, "B: silent");
+        expectText("a silent key moves nothing", p.display("Next") + " " + p.display("Step"), "Am7 7/13");
+        p.setText("Restart", "On"); render(p, 0.1);
+        expectText("Restart: back to the section's first chord", p.display("Step") + " " + p.display("Next") + " " + p.display("Restart") + " " + lights(), "1/13 G Off 0 8");
+        chord(p, 64, {40, 59, 62, 64, 67}, "Em7 first");
         section(1);
-        expectText("Chorus: 5 chords repeat every octave", p.display("Section") + ": " + keysLine(), "Chorus: C D Bm Em G - - C D Bm Em G - -");
-        chord(p, 48, {48, 60, 64, 67}, "Chorus key 1: C");
-        chord(p, 60, {48, 60, 64, 67}, "and an octave up");
-        chord(p, 53, {40, 64, 67, 71}, "Chorus key 4 (F): Em");
-        chord(p, 57, {}, "Chorus key 6: silent");
+        expectText("Chorus starts at its first chord", p.display("Section") + ": " + keysLine() + " " + p.display("Step"), "Chorus: C - D - Em - - G - - - Bm 1/7");
+        chord(p, 48, {48, 60, 64, 67}, "C: C");
+        chord(p, 48, {48, 64, 67, 72}, "C again: the song's second C");
+        chord(p, 59, {47, 62, 66, 71}, "B: Bm");
         section(2);
-        expectText("a section with 15 chords fills the keys", p.display("Section") + ": " + keysLine(), "Long: C Dm Em F G Am Bdim C7 D7 E7 F7 G7 A7 B7");
-        chord(p, 72, {48, 60, 63, 67}, "the 15th is on the next key up: Cm");
-        chord(p, 47, {}, "nothing below the First Key");
+        expectText("Long", p.display("Section") + ": " + keysLine(), "Long: C - Dm - Em F - G - Am - Bdim");
+        section(1); section(2);
+        for (int k : {60, 62, 64, 65, 67, 69, 71, 60, 62, 64, 65, 67, 69, 71}) { noteOn(k); render(p, 0.1); noteOff(k); render(p, 0.1); }
+        expectText("14 chords in order", p.display("Now") + " " + p.display("Next") + " " + p.display("Step"), "B7 Cm 15/15");
+        chord(p, 60, {48, 60, 63, 67}, "the 15th: Cm, then round to the top", "Cm > C");
+        // Bbmaj7 from Bb, or from B because no chord of the progression has B as its root
+        p.setText("Prog File", "None"); p.setText("Style", "All"); p.setText("Key", "F"); p.setText("Progression", "Pop"); render(p, 0.1);
+        expectText("flat roots answer to their letter too", keysLine(), "C - Dm - - F - - - - Bb Bb");
+        noteOn(59); render(p, 0.2); expectText("B plays Bb", p.display("Now"), "Bb"); noteOff(59); render(p, 0.1);
+        noteOn(58); render(p, 0.2); expectText("Bb plays Bb", p.display("Now"), "Bb"); noteOff(58); render(p, 0.1);
+        p.setText("Style", "Free Play"); p.e->setParameter(p.e, p.idx("Prog File"), 0.02f); render(p, 0.1);
+        section(2);
         section(9);
         expectText("the dial stops at the last section", p.display("Section") + " " + std::to_string((int)std::lround(p.e->getParameter(p.e, p.idx("Section")) * 100)), "Long 2");
         {
@@ -668,9 +684,9 @@ int main(int argc, char** argv)
         expectText("no song", p.display("Section") + " " + keysLine().substr(0, 5), "- - - -");
         chord(p, 62, {50, 62, 65, 69}, "no song: every key plays its own chord (Dm)");
         p.setText("Style", "All"); p.setText("Progression", "Blues 12"); render(p, 0.1);
-        expectText("works on a built-in progression", p.display("Section") + ": " + keysLine().substr(0, 14), "All: C7 F7 G7 - - -");
-        noteOn(50); render(p, 0.3); noteOff(50); render(p, 0.1);
-        expectText("its second chord on D", p.display("Now"), "F7");
+        expectText("works on a built-in progression", p.display("Section") + ": " + keysLine().substr(0, 14), "All: C7 - - - - F7 ");
+        noteOn(53); render(p, 0.3); noteOff(53); render(p, 0.1);
+        expectText("F7 from F", p.display("Now"), "F7");
         p.setText("Mode", "Chords"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
     }
 

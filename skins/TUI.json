@@ -1978,16 +1978,6 @@
                     "Bridge",
                     "Full Song"
                 ]
-            },
-            {
-                "key": "Parameter 43",
-                "value": [
-                    "C1",
-                    "C2",
-                    "C3",
-                    "C4",
-                    "C5"
-                ]
             }
         ],
         "info": {
@@ -3540,7 +3530,40 @@
                                     "imageType": "FilmStrip",
                                     "colour": "0",
                                     "image": "free_strip.png",
-                                    "numFrames": 15,
+                                    "numFrames": 13,
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 43"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "23 422 1238 182"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "art 2 free_next.png",
+                                "type": "Image",
+                                "data": {
+                                    "version": 2,
+                                    "imageType": "FilmStrip",
+                                    "colour": "0",
+                                    "image": "free_next.png",
+                                    "numFrames": 13,
                                     "handleName": "Data"
                                 }
                             },
@@ -3559,7 +3582,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "23 502 1238 102"
+                                "bounds": "23 482 1238 122"
                             }
                         },
                         {
@@ -3589,35 +3612,6 @@
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
                                 "bounds": "23 45 278 107"
-                            }
-                        },
-                        {
-                            "version": 2,
-                            "componentData": {
-                                "version": 1,
-                                "name": "First Key",
-                                "type": "knobUniMenu",
-                                "data": {
-                                    "version": 1,
-                                    "handleName": "Data"
-                                }
-                            },
-                            "handle remapping": {
-                                "version": 1,
-                                "map": [
-                                    {
-                                        "key": "Data",
-                                        "value": "Parameter 43"
-                                    }
-                                ]
-                            },
-                            "bounds": {
-                                "version": 1,
-                                "acceptsHWFocus": "Yes",
-                                "showWhenDataModelInvalid": "Hide",
-                                "whenVisible": "Always",
-                                "boundsType": "Absolute",
-                                "bounds": "343 45 278 107"
                             }
                         },
                         {
@@ -4042,9 +4036,9 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "Bold",
-                                            "height": 120.0
+                                            "height": 84.0
                                         },
-                                        "colour": "ff9b63ff",
+                                        "colour": "ffffffff",
                                         "justification": "left verticallyCentred",
                                         "case": "Original"
                                     },
@@ -4067,14 +4061,98 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "690 84 540 130"
+                                "bounds": "690 90 270 110"
                             }
                         },
                         {
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "free part heading",
+                                "name": "free next heading",
+                                "type": "Label",
+                                "data": {
+                                    "version": 1,
+                                    "textStyle": {
+                                        "version": 1,
+                                        "font": {
+                                            "version": 1,
+                                            "name": "Titillium Web",
+                                            "style": "SemiBold",
+                                            "height": 26.0
+                                        },
+                                        "colour": "ff9b63ff",
+                                        "justification": "left verticallyCentred",
+                                        "case": "Upper Case"
+                                    },
+                                    "type": "Name",
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 34"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "970 50 270 34"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "free next value",
+                                "type": "Label",
+                                "data": {
+                                    "version": 1,
+                                    "textStyle": {
+                                        "version": 1,
+                                        "font": {
+                                            "version": 1,
+                                            "name": "Titillium Web",
+                                            "style": "Bold",
+                                            "height": 84.0
+                                        },
+                                        "colour": "ff9b63ff",
+                                        "justification": "left verticallyCentred",
+                                        "case": "Original"
+                                    },
+                                    "type": "Value",
+                                    "handleName": "Data"
+                                }
+                            },
+                            "handle remapping": {
+                                "version": 1,
+                                "map": [
+                                    {
+                                        "key": "Data",
+                                        "value": "Parameter 34"
+                                    }
+                                ]
+                            },
+                            "bounds": {
+                                "version": 1,
+                                "acceptsHWFocus": "No",
+                                "showWhenDataModelInvalid": "Show",
+                                "whenVisible": "Always",
+                                "boundsType": "Absolute",
+                                "bounds": "970 90 280 110"
+                            }
+                        },
+                        {
+                            "version": 2,
+                            "componentData": {
+                                "version": 1,
+                                "name": "free step heading",
                                 "type": "Label",
                                 "data": {
                                     "version": 1,
@@ -4099,7 +4177,7 @@
                                 "map": [
                                     {
                                         "key": "Data",
-                                        "value": "Parameter 39"
+                                        "value": "Parameter 5"
                                     }
                                 ]
                             },
@@ -4116,7 +4194,7 @@
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "free part value",
+                                "name": "free step value",
                                 "type": "Label",
                                 "data": {
                                     "version": 1,
@@ -4141,7 +4219,7 @@
                                 "map": [
                                     {
                                         "key": "Data",
-                                        "value": "Parameter 39"
+                                        "value": "Parameter 5"
                                     }
                                 ]
                             },
@@ -4151,7 +4229,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "766 230 250 46"
+                                "bounds": "766 230 190 46"
                             }
                         },
                         {
@@ -4193,7 +4271,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1010 236 130 34"
+                                "bounds": "970 236 130 34"
                             }
                         },
                         {
@@ -4235,7 +4313,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1144 230 100 46"
+                                "bounds": "1104 230 140 46"
                             }
                         },
                         {
@@ -4252,7 +4330,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4277,7 +4355,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "33 536 87 40"
+                                "bounds": "33 540 174 40"
                             }
                         },
                         {
@@ -4294,7 +4372,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4319,7 +4397,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "120 536 87 40"
+                                "bounds": "155 436 104 40"
                             }
                         },
                         {
@@ -4336,7 +4414,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4361,7 +4439,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "207 536 87 40"
+                                "bounds": "207 540 174 40"
                             }
                         },
                         {
@@ -4378,7 +4456,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4403,7 +4481,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "294 536 87 40"
+                                "bounds": "329 436 104 40"
                             }
                         },
                         {
@@ -4420,7 +4498,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4445,7 +4523,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "381 536 87 40"
+                                "bounds": "381 540 174 40"
                             }
                         },
                         {
@@ -4462,7 +4540,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4487,7 +4565,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "468 536 87 40"
+                                "bounds": "555 540 174 40"
                             }
                         },
                         {
@@ -4504,7 +4582,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4529,7 +4607,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "555 536 87 40"
+                                "bounds": "677 436 104 40"
                             }
                         },
                         {
@@ -4546,7 +4624,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4571,7 +4649,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "642 536 87 40"
+                                "bounds": "729 540 174 40"
                             }
                         },
                         {
@@ -4588,7 +4666,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4613,7 +4691,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "729 536 87 40"
+                                "bounds": "851 436 104 40"
                             }
                         },
                         {
@@ -4630,7 +4708,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4655,7 +4733,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "816 536 87 40"
+                                "bounds": "903 540 174 40"
                             }
                         },
                         {
@@ -4672,7 +4750,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4697,7 +4775,7 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "903 536 87 40"
+                                "bounds": "1025 436 104 40"
                             }
                         },
                         {
@@ -4714,7 +4792,7 @@
                                             "version": 1,
                                             "name": "Titillium Web",
                                             "style": "SemiBold",
-                                            "height": 28.0
+                                            "height": 32.0
                                         },
                                         "colour": "ffffffff",
                                         "justification": "horizontallyCentred verticallyCentred",
@@ -4739,31 +4817,23 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "990 536 87 40"
+                                "bounds": "1077 540 174 40"
                             }
                         },
                         {
                             "version": 2,
                             "componentData": {
                                 "version": 1,
-                                "name": "key 13",
-                                "type": "Label",
+                                "name": "restart",
+                                "type": "Button",
                                 "data": {
-                                    "version": 1,
-                                    "textStyle": {
-                                        "version": 1,
-                                        "font": {
-                                            "version": 1,
-                                            "name": "Titillium Web",
-                                            "style": "SemiBold",
-                                            "height": 28.0
-                                        },
-                                        "colour": "ffffffff",
-                                        "justification": "horizontallyCentred verticallyCentred",
-                                        "case": "Original"
-                                    },
-                                    "type": "Value",
-                                    "handleName": "Data"
+                                    "version": 2,
+                                    "onImage": "restart_on.png",
+                                    "offImage": "restart_off.png",
+                                    "buttonId": 1,
+                                    "numButtonsInGroup": 1,
+                                    "handleName": "Data",
+                                    "gestureBehaviour": "Instant"
                                 }
                             },
                             "handle remapping": {
@@ -4771,7 +4841,7 @@
                                 "map": [
                                     {
                                         "key": "Data",
-                                        "value": "Parameter 58"
+                                        "value": "Parameter 35"
                                     }
                                 ]
                             },
@@ -4781,56 +4851,14 @@
                                 "showWhenDataModelInvalid": "Show",
                                 "whenVisible": "Always",
                                 "boundsType": "Absolute",
-                                "bounds": "1077 536 87 40"
-                            }
-                        },
-                        {
-                            "version": 2,
-                            "componentData": {
-                                "version": 1,
-                                "name": "key 14",
-                                "type": "Label",
-                                "data": {
-                                    "version": 1,
-                                    "textStyle": {
-                                        "version": 1,
-                                        "font": {
-                                            "version": 1,
-                                            "name": "Titillium Web",
-                                            "style": "SemiBold",
-                                            "height": 28.0
-                                        },
-                                        "colour": "ffffffff",
-                                        "justification": "horizontallyCentred verticallyCentred",
-                                        "case": "Original"
-                                    },
-                                    "type": "Value",
-                                    "handleName": "Data"
-                                }
-                            },
-                            "handle remapping": {
-                                "version": 1,
-                                "map": [
-                                    {
-                                        "key": "Data",
-                                        "value": "Parameter 59"
-                                    }
-                                ]
-                            },
-                            "bounds": {
-                                "version": 1,
-                                "acceptsHWFocus": "No",
-                                "showWhenDataModelInvalid": "Show",
-                                "whenVisible": "Always",
-                                "boundsType": "Absolute",
-                                "bounds": "1164 536 87 40"
+                                "bounds": "398 84 168 56"
                             }
                         }
                     ]
                 },
                 "qlinkBoundsData": [
                     "13 35 298 278",
-                    "333 35 298 278"
+                    "333 186 298 127"
                 ]
             },
             {

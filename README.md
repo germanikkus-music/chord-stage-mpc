@@ -6,7 +6,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 - **One key = one chord.** Each key plays the diatonic triad (or 7th) on its scale degree.
 - **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). The actual chords (`I V vi IV`) show under the name. **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
 - **Song Form.** Plays the progression as a song: 1–8 repeats, then a step down or up, a double half-step lift, up a 4th, a bridge, or all of it (**Full Song**). In Lock, a recorded part can repeat the same keys and the chords change key.
-- **Free Play.** Puts a song's own chords on the white keys, in song order, one section (Verse, Chorus…) at a time. Play them in any order; the screen shows which key plays which chord.
+- **Free Play.** Plays a song's own chords, one section (Verse, Chorus…) at a time, each from its own root key. Play them in any order; the screen shows which key plays which chord and marks the next one.
 - **Smooth voicing.** Each chord takes the inversion closest to the last one, like the web app's voice leading.
 - **Strum and Arp** follow the MPC tempo. While the transport plays, arp steps land on the MPC's grid.
 - **Bass zone** on the far left (single notes, octaves or root + 5th), kept in key.
@@ -35,7 +35,7 @@ The plugin is an instrument, so it plays its own sound. Plugins on the MPC can't
 |---|---|---|
 | **PLAY** | Big NEXT chord (with the preset's STYLE and the Song Form PART under it), with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
 | **SONG** | Song Form, with PART, STEP and NEXT beside it | Repeats, and a picture of the form |
-| **FREE** | Section · First Key, with NOW, PART and the song's BPM beside them | Prog File · Mode, and a keyboard with each key's chord |
+| **FREE** | Section · RESTART, with NOW, NEXT, STEP and the song's BPM beside them | Prog File · Mode, and a keyboard with each key's chord |
 | **CHORDS** | Split · Upper · Root Bass · Chord Oct | Bass Split · Bass Style · Bass Sound · Bass Level |
 | **FEEL** | Strum · Strum Dir · Arp · Arp Rate | Arp Oct · Arp Gate · Arp Latch · Vel Sens |
 | **SOUND** | Sound · Tone · Chorus · Volume | Attack · Decay · Sustain · Release |
@@ -161,7 +161,7 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. It plays Free Play songs section by section. 228 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. It plays Free Play songs section by section. 238 checks in all.
 
 ## Honest notes
 

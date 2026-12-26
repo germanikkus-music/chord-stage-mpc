@@ -9,8 +9,9 @@ line art that glows.
   sound_strip.png   9 frames, one per Sound: a drawing of the instrument with its name (SOUND page)
   arp_strip.png     5 frames, one per Arp setting: the notes it plays, as dots on a grid (FEEL page)
   form_strip.png    7 frames, one per Song Form: its parts in order (SONG page)
-  free_keys.png     two octaves of keys (FREE page)
-  free_strip.png    15 frames: the lower part of those keys, none or one lit
+  free_keys.png     an octave of keys (FREE page)
+  free_strip.png    13 frames: the lower part of those keys, none or one lit
+  free_next.png     13 frames, see-through: none or a green bar on the next chord's key
   zones.png         the keyboard map: bass zone, chord zone, upper zone (CHORDS page)
 """
 
@@ -344,22 +345,45 @@ def form_strip():
     A.film_strip(frames, os.path.join(OUT, "form_strip.png"))
 
 
-# ---- Free Play: two octaves of white keys, the one just played lit ---------------------------------------------
-FREE_TOP = 156
+# ---- Free Play: an octave of keys, the one just played lit, a green bar on the next one -------------------------
+FREE_TOP, FREE_NEXT_TOP = 76, 136      # where the two strips start: a full-height strip is over 12 MB on the MPC
+GREEN = "ff4ade80"
 
 
-def free_strip():
-    n = 14                                 # kFreeCells in src/theory.h; frame 0 = none lit, frame k = key k
-    frames = []
-    for lit in range(n + 1):
+def free_rects():                      # key 0..11 = C..B: x, y, w, h, black?
+    x0, y0, h, kw = 10, 12, ROWS34_H - 24, (ZONES_W - 20) / 7
+    out = []
+    for i, white in enumerate((0, None, 1, None, 2, 3, None, 4, None, 5, None, 6)):
+        if white is not None:
+            out.append((x0 + white * kw + 2, y0, kw - 4, h, False))
+        else:
+            out.append((out[-1][0] - 2 + kw * 0.7, y0, kw * 0.6, h * 0.6, True))
+    return out
+
+
+def free_strips():
+    rects, lit_frames, next_frames = free_rects(), [], []
+    for k in range(13):                # frame 0 = none, frame k = key k
         c = frame_canvas(ZONES_W, ROWS34_H)
-        keys(c, 10, 12, ZONES_W - 20, ROWS34_H - 24, n, lit=(lit - 1,), lit_colour=PINK)
+        for black in (False, True):
+            for i, (x, y, w, h, b) in enumerate(rects):
+                if b == black:
+                    on = i == k - 1
+                    c.panel((x, y, w, h), radius=5, fill="ff5a35a8" if on else "ff050310" if b else "ff120c24", outline=PINK if on else VIOLET_DIM, width=2.0 if on else 1.4)
         img = c.image()
-        if lit == 0:
+        if k == 0:
             img.save(os.path.join(OUT, "free_keys.png"))
-        top = round(img.height * FREE_TOP / ROWS34_H)     # only the part below the black keys lights up:
-        frames.append(img.crop((0, top, img.width, img.height)))   # a full-height strip would take 19 MB on the MPC
-    A.film_strip(frames, os.path.join(OUT, "free_strip.png"))
+        top = round(img.height * FREE_TOP / ROWS34_H)
+        lit_frames.append(img.crop((0, top, img.width, img.height)))
+        c = A.Canvas(ZONES_W, ROWS34_H)
+        if k:
+            x, y, w, h, b = rects[k - 1]
+            c.panel((x + 8, y + h - 13, w - 16, 8), radius=4, fill=GREEN, outline=GREEN, width=1.0)
+        img = c.image()
+        top = round(img.height * FREE_NEXT_TOP / ROWS34_H)
+        next_frames.append(img.crop((0, top, img.width, img.height)))
+    A.film_strip(lit_frames, os.path.join(OUT, "free_strip.png"))
+    A.film_strip(next_frames, os.path.join(OUT, "free_next.png"))
 
 
 if __name__ == "__main__":
@@ -369,7 +393,7 @@ if __name__ == "__main__":
     arp_strip()
     zones()
     form_strip()
-    free_strip()
+    free_strips()
     restart_button(False)
     restart_button(True)
     for f in sorted(os.listdir(OUT)):

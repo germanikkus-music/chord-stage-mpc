@@ -2,7 +2,7 @@
 
 A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
 
-This script is for version 2.0. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+This script is for version 2.1. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
 
 **Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
 
@@ -244,14 +244,14 @@ Load **Keys → Free Play** and open the **FREE** page. They work with any song;
 | # | Do | You should see | OK |
 |---|---|---|---|
 | M1 | Turn **Prog File** through its range. | Only songs are offered, then `Empty` and a number. Go back to your song. | ☐ |
-| M2 | Look at the page. | Section shows the song's first section and SONG BPM its tempo. The keys show that section's chords in the chart's order, each one once, then `-` on the rest. | ☐ |
-| M3 | Press your keyboard's lowest **C**. | It plays the section's first chord and the first key on the screen lights. If another chord plays, set **First Key** one octave up or down and try again. | ☐ |
-| M4 | Play the white keys from left to right. | Each plays the chord written on it, NOW names it, and that key lights. The `-` keys are silent. | ☐ |
-| M5 | Play them in any order, and the same one several times. | Always the chord on the key. Nothing moves on by itself. | ☐ |
-| M6 | Press some black keys. | Silent. | ☐ |
-| M7 | Turn **Section** to the next one. | The keys change straight away. A section with 7 chords or fewer shows the same chords again an octave up. | ☐ |
+| M2 | Look at the page. | Section shows the song's first section and SONG BPM its tempo. Each chord's name is on its root key, the green bar is on the first chord's key, and STEP starts at 1. | ☐ |
+| M3 | Press the key with the green bar, and keep following the bar through the section. | You hear the section's chords in the chart's order. The key you press lights, NOW names its chord and NEXT the one after. After the last chord it starts again. | ☐ |
+| M4 | Find a root with several chords in the section (Bbmaj7 and Bb6, say) and press that key a few times. | They take turns in song order. The name on the key changes to the one it plays next. | ☐ |
+| M5 | Play a chord that isn't the next one, in any octave. | It plays the chord written on the key. The green bar moves to the chord that follows it in the song. | ☐ |
+| M6 | Press some keys marked `-`. For a flat chord (Bbmaj7), press its plain letter (B). | The `-` keys are silent and nothing moves. The plain letter plays the flat chord, unless the section has a chord on that note. | ☐ |
+| M7 | Turn **Section** to the next one, play two chords, then tap **RESTART**. | The keys change straight away and STEP starts at 1. RESTART goes back to the section's first chord. | ☐ |
 | M8 | Keep turning Section past the last one. | It stays on the song's last section. | ☐ |
-| M9 | Look at PLAY. | NEXT **Free**, STEP **-**, PART shows the section. | ☐ |
+| M9 | Look at PLAY. | NEXT and STEP are the same as on FREE, and PART shows the section. | ☐ |
 | M10 | Set the MPC's tempo to SONG BPM. On FEEL, try **Strum**, then **Arp**. | The chords roll or arpeggiate in time. | ☐ |
 | M11 | Set Mode to **Lock** on the FREE page. | The keys on the screen turn to `-`, and NEXT on PLAY shows the song's first chord: the song now plays in order. | ☐ |
 | M12 | Back to **Free**, a section other than the first. Save the project, load another, reload it. | The song, Free mode and the section come back. | ☐ |

@@ -49,14 +49,14 @@ def label(name, kind, bounds, height, colour, style="Regular", justification="le
                        "whenVisible": "Always", "boundsType": "Absolute", "bounds": bounds}}
 
 
-def restart_button(param_handle):
+def restart_button(param_handle, bounds="248 236 168 56"):
     data = {"version": 2, "onImage": "restart_on.png", "offImage": "restart_off.png", "buttonId": 1,
             "numButtonsInGroup": 1, "handleName": "Data", "gestureBehaviour": "Instant"}
     return {"version": 2,
             "componentData": {"version": 1, "name": "restart", "type": "Button", "data": data},
             "handle remapping": {"version": 1, "map": [{"key": "Data", "value": param_handle}]},
             "bounds": {"version": 1, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show",
-                       "whenVisible": "Always", "boundsType": "Absolute", "bounds": "248 236 168 56"}}
+                       "whenVisible": "Always", "boundsType": "Absolute", "bounds": bounds}}
 
 
 def main():
@@ -65,7 +65,7 @@ def main():
         sys.exit("build/params.json is missing: run tools/build.py once first")
     params = json.load(open(params_path))["params"]
     handle = {p["name"]: "Parameter %d" % p["index"] for p in params}
-    for need in ("Now", "Next", "Step", "Restart", "Style", "Part", "Prog Chords", "File Chords", "Song BPM", "Key 1", "Key 14"):
+    for need in ("Now", "Next", "Step", "Restart", "Style", "Part", "Prog Chords", "File Chords", "Song BPM", "Next Key", "Key 1", "Key 12"):
         if need not in handle:
             sys.exit("parameter %s not found in build/params.json" % need)
 
@@ -118,19 +118,25 @@ def main():
             label("song next heading", "Name", "820 50 420 34", 26, ACCENT, "SemiBold", param_handle=handle["Next"], case="Upper Case"),
             label("song next value", "Value", "820 90 430 120", 100, ACCENT, "Bold", param_handle=handle["Next"]),
         ]
-        # FREE: the chord you played, the song's tempo, and each white key's chord on the drawn keyboard
+        # FREE: the chord you played, the next one, the song's tempo, and each key's chord on the drawn keyboard
         free = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "FREE")
-        kw = 1218 / 14.0
+        kw = 1218 / 7.0
+        whites = {0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6}     # a black key sits on the line after the white one below it
+        cell = lambda i: (33 + whites[i] * kw, 540, kw) if i in whites else (33 + (whites[i - 1] + 0.7) * kw, 436, kw * 0.6)
         free["componentDefinition"]["componentsData"] += [
             label("free now heading", "Name", "690 50 300 34", 26, MUTED, param_handle=handle["Now"], case="Upper Case"),
-            label("free now value", "Value", "690 84 540 130", 120, ACCENT, "Bold", param_handle=handle["Now"]),
-            label("free part heading", "Name", "690 236 80 34", 26, MUTED, param_handle=handle["Part"], case="Upper Case"),
-            label("free part value", "Value", "766 230 250 46", 38, WHITE, param_handle=handle["Part"]),
-            label("free bpm heading", "Name", "1010 236 130 34", 26, MUTED, param_handle=handle["Song BPM"], case="Upper Case"),
-            label("free bpm value", "Value", "1144 230 100 46", 38, WHITE, param_handle=handle["Song BPM"]),
+            label("free now value", "Value", "690 90 270 110", 84, WHITE, "Bold", param_handle=handle["Now"]),
+            label("free next heading", "Name", "970 50 270 34", 26, ACCENT, "SemiBold", param_handle=handle["Next"], case="Upper Case"),
+            label("free next value", "Value", "970 90 280 110", 84, ACCENT, "Bold", param_handle=handle["Next"]),
+            label("free step heading", "Name", "690 236 80 34", 26, MUTED, param_handle=handle["Step"], case="Upper Case"),
+            label("free step value", "Value", "766 230 190 46", 38, WHITE, param_handle=handle["Step"]),
+            label("free bpm heading", "Name", "970 236 130 34", 26, MUTED, param_handle=handle["Song BPM"], case="Upper Case"),
+            label("free bpm value", "Value", "1104 230 140 46", 38, WHITE, param_handle=handle["Song BPM"]),
         ] + [
-            label("key %d" % (i + 1), "Value", "%d 536 %d 40" % (round(33 + i * kw), round(kw)), 28, WHITE, "SemiBold",
-                  "horizontallyCentred verticallyCentred", param_handle=handle["Key %d" % (i + 1)]) for i in range(14)
+            label("key %d" % (i + 1), "Value", "%d %d %d 40" % (round(cell(i)[0]), cell(i)[1], round(cell(i)[2])), 32, WHITE, "SemiBold",
+                  "horizontallyCentred verticallyCentred", param_handle=handle["Key %d" % (i + 1)]) for i in range(12)
+        ] + [
+            restart_button(handle["Restart"], "398 84 168 56"),   # where column 2's first knob would be; last, so it gets the taps
         ]
         for img in ("restart_on.png", "restart_off.png"):
             shutil.copy(os.path.join(PROJECT, "assets", img), os.path.join(tmp, img))

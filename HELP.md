@@ -2,7 +2,7 @@
 
 Chord Stage is a chord helper instrument for the MPC. You play loosely, landing near the right keys, and it plays the right chords in your key with its own sound. It can follow a chord progression and shows you which chord comes next.
 
-This guide covers version 2.0. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
+This guide covers version 2.1. It is also in the repo as a PDF: `docs/Chord-Stage-Help.pdf`.
 
 ## Contents
 
@@ -89,7 +89,7 @@ The **Mode** buttons, **7ths** and **Smooth** switches can be tapped directly; t
 | **Chords** | Plays its own chord in the key. If that happens to be the next chord, the progression moves on. | Plays its own chord in the key. |
 | **Sloppy** | Plays the progression's chord (with a file, its exact notes) and moves on. | Plays its own chord in the key; the progression waits. |
 | **Lock** | Plays the progression's chord and moves on. | Silent. |
-| **Free** | There is no next chord: each white key plays one of the song's chords, in any order. See section 7. | Silent. |
+| **Free** | Plays it. The root of any other chord in the section plays that chord, too. See section 7. | Silent. |
 
 **What counts as a match** (Sloppy and Lock):
 
@@ -226,25 +226,27 @@ A progression normally loops the same way forever. **Song Form** plays it as a s
 
 ![The FREE page](docs/images/free.png)
 
-This picture is a preview with a made-up song, not a photo of the MPC. The fourth white key was just played, so it's lit and NOW shows its chord.
+This picture is a preview with a made-up song, not a photo of the MPC. G was just played, so that key is lit. The green bar marks the next chord's key.
 
-**Free Play** puts a song's own chords on the white keys. Play them in any order, as often as you like; nothing moves on by itself. Load the preset **Keys → Free Play**, pick a song with **Prog File**, and play.
+**Free Play** lets you play a song's own chords in any order, each from its own root key. Load the preset **Keys → Free Play**, pick a song with **Prog File**, and play.
 
 | Control or display | What it does |
 |---|---|
 | **Section** | Which part of the song is on the keys: Verse, Chorus, Bridge… It stops at the song's last section. |
-| **First Key** | The C that plays the section's first chord. If your lowest C doesn't play the first chord on the screen, change this one octave up or down. |
 | **Prog File** | The song. With the Free Play preset, only songs are offered. |
+| **RESTART** | Back to the section's first chord. |
 | **Mode** | **Free** for this page. The other modes play the song's chords in order, as usual. |
-| **NOW** | The chord you just played. |
+| **NOW / NEXT** | The chord you just played, and the one that follows it in the song. |
+| **STEP** | Where NEXT is in the section: `3/14` is the third of its 14 chords. |
 | **SONG BPM** | The song's tempo. Set the MPC's own tempo to it: a plugin can't change the MPC's tempo. |
-| **The keyboard** | Two octaves of white keys with the chord each one plays. |
+| **The keyboard** | One octave, with the chord each key plays. Every octave of your keyboard plays the same. |
 
-- **Song order:** the first white key is the section's first chord, the next key its second, and so on. A chord that comes back is on the keys once. The key's letter has nothing to do with the chord's name.
-- **Up to 7 chords** repeat in every octave. **8 to 14 chords** take two octaves. With more than 14, the rest carry on up the keyboard, past the picture.
-- **Black keys and keys marked `-`** are silent, so you can't land on a wrong chord.
+- **Play a chord from its root:** Bbmaj7 from **Bb**, Am7 from **A**, G/B from **G**. The plain letter works too (**B** for Bbmaj7), unless the section has a chord on that note.
+- **Chords that share a root take turns in song order.** If the section goes Bbmaj7, Bb6, Am7, the Bb key plays Bbmaj7 and then Bb6. The key shows the one it plays next.
+- **Follow the green bar** to play the section in order, or play any other chord: the song carries on from the chord you played.
+- **Keys marked `-`** are silent, so you can't land on a wrong chord.
 - **Each chord plays the notes in the song's file.** Chord Oct, Strum and Arp still work. Split and Bass Split work too, for melody or bass beside the chords.
-- **On the PLAY page,** NEXT shows `Free`, STEP shows `-` and PART shows the section. Step and Song Form do nothing in Free mode.
+- **Song Form** does nothing in Free mode. PART on the PLAY page shows the section.
 - **No song picked:** every key plays its own chord in the key, like Chords mode. With a built-in progression, Free plays that progression's chords.
 
 **What makes a file a song:** its chords are in named sections. Songs show up under the Free Play preset (and under All), not under Other.
@@ -369,7 +371,7 @@ On a two-octave keyboard (like the PopuPiano), keys go further with these:
 | A new progression file doesn't show | Reload the plugin or the project. Check the file ends in `.progression` and is in `Content/Progressions`. Check STYLE: a file only shows in its own style (section 5), or in a preset whose style is All. |
 | Progression shows `- 5` or Prog File shows `Empty 3` | You've turned past the last one of the preset's style. Turn back. |
 | A recorded part goes silent when it repeats (Lock) | The clip doesn't end on the progression's last chord, or it has reached the bridge. See section 6. |
-| In Free mode the first chord isn't on your lowest C | Set **First Key** on the FREE page one octave up or down. |
+| In Free mode a key plays a different chord the second time | The section has more than one chord on that root, and they take turns in song order. The key shows which one comes next. |
 | The Free Play preset shows `Empty 1` | There are no songs in `Content/Progressions` yet. Every key plays its own chord until there are. |
 | Low keys play single notes, not chords | The preset has a bass zone (Gospel Organ and Blues Lock do, below C3). Play higher, or turn **Bass Split** Off on the CHORDS page. |
 | "Recovered from internal error" after an update | The plugin was replaced while the MPC was using it. Turn Enhancements back on and restart. Next time, see **Updating over the network** in section 1. |
