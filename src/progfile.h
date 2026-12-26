@@ -43,6 +43,12 @@ struct ProgFile
     std::string title;                  // file name without .progression
     int keyRoot = 0, scale = 0;
     std::vector<FileChord> chords;
+    bool song = false;                  // its chords are in named sections: a song for Free Play
+    int bpm = 0;                        // the song's tempo, 0 = the file doesn't say
+    // Free Play: each section's different chords (indexes into chords) in the order they first
+    // come. A section that comes back is listed once; a file with no sections has one, "All".
+    struct Section { std::string name; std::vector<int> steps; };
+    std::vector<Section> sections;
 };
 
 // ---------------------------------------------------------------------------
@@ -191,6 +197,9 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
     out.keyRoot = 0;
     if (const Json* r = pr->get("rootNote")) if (r->type == Json::Str) { size_t l; const int pc = parseRoot(asciiAccidentals(r->str), l); if (pc >= 0) out.keyRoot = pc; }
 
+    // The web app's extras in the same file: "chordStage": { "bpm": 96, "beatStyle": "pop" }
+    if (const Json* x = pr->get("chordStage")) if (const Json* b = x->get("bpm")) if (b->type == Json::Num && b->num >= 20 && b->num <= 300) out.bpm = (int)(b->num + 0.5);
+
     // Scale: MPC names -> ours. "Chromatic" (or unknown): major or minor, whichever fits more chord notes
     std::string sc; if (const Json* s = pr->get("scale")) if (s->type == Json::Str) sc = s->str;
     for (char& c : sc) c = (char)std::tolower((unsigned char)c);
@@ -200,8 +209,11 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
     out.scale = -1;
     for (auto& s : scales) if (sc == s.n) out.scale = s.idx;
 
+    std::vector<std::string> secOf;     // the section each chord is in ("" before the first name)
+    std::string sec;
     for (const Json& c : chords->arr)
     {
+        if (c.type == Json::Obj) if (const Json* s = c.get("section")) if (s->type == Json::Str && !s->str.empty()) sec = s->str;
         if ((int)out.chords.size() >= kMaxFileSteps) break;
         if (c.type != Json::Obj) continue;
         FileChord fc;
@@ -219,6 +231,7 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
         fc.chord.degree = -1;
         fc.name = clean;   // respelled once the key is known (below)
         out.chords.push_back(fc);
+        secOf.push_back(sec);
     }
     if (out.chords.empty()) return false;
 
@@ -251,6 +264,18 @@ inline bool loadProgFile(const std::string& path, const std::string& title, Prog
             if (b >= 0) n = n.substr(0, slash + 1) + names[b] + n.substr(slash + 1 + bl);
         }
         fc.chord.spell = k.usesFlats() ? kSpellFlat : kSpellSharp;
+    }
+    for (size_t i = 0; i < out.chords.size(); ++i)
+    {
+        std::string name = secOf[i].empty() ? "All" : secOf[i];
+        if (!secOf[i].empty()) out.song = true;
+        else if (!sec.empty()) name = "Start";   // chords before the first named section
+        ProgFile::Section* s = nullptr;
+        for (auto& x : out.sections) if (x.name == name) s = &x;
+        if (!s) { out.sections.push_back({name, {}}); s = &out.sections.back(); }
+        bool have = false;
+        for (int j : s->steps) if (out.chords[(size_t)j].name == out.chords[i].name) have = true;
+        if (!have) s->steps.push_back((int)i);
     }
     return true;
 }

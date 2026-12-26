@@ -257,6 +257,16 @@
         "mode": "Sloppy",
         "style": "Other"
       }
+    },
+    {
+      "folder": "Keys",
+      "name": "Free Play",
+      "values": {
+        "mode": "Free",
+        "progfile": 1,
+        "sound": "E.Piano",
+        "style": "Free Play"
+      }
     }
   ]
 }

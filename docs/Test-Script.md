@@ -2,7 +2,7 @@
 
 A step-by-step check of everything Chord Stage does, on the MPC with your keyboard. Work through the sections in order: each one starts from a known setup. Tick **OK** when the result matches, and for anything that doesn't, note the test number (like **C4**) and take a screenshot.
 
-This script is for version 1.9. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
+This script is for version 2.0. Allow about an hour for all of it. Sections A–D cover the core, and you can stop there for a quick check.
 
 **Written for the PopuPiano** (two octaves). Where a test says "press D", any D works. The split tests (F and G) don't assume note numbers: you turn the split until it lands inside your two octaves. Tests that need a sustain pedal, pitch bend or touch-sensitive keys say to skip them if the PopuPiano doesn't have that.
 
@@ -195,6 +195,7 @@ Load each preset from the **Preset** menu (or the Sounds tile), check the settin
 | J18 | Synth → House Stabs | STYLE House & EDM; A minor, Sloppy, Minor Pop, 7ths On, Syn Keys | Short stabs: Am7 Fmaj7 Cmaj7 G7 | ☐ |
 | J19 | Keys → Reggaeton Keys | STYLE Reggaeton & Latin; A minor, Sloppy, Minor Pop, Piano | Am F C G | ☐ |
 | J20 | Keys → Other Music | STYLE Other; Sloppy, Progression None | Chords per key until you pick a Prog File (E12) | ☐ |
+| J21 | Keys → Free Play | STYLE Free Play; Mode Free, Prog File on your first song | See section M | ☐ |
 
 | # | Do | You should see | OK |
 |---|---|---|---|
@@ -235,6 +236,25 @@ Setup: EP Chords, **Progression: Pop** (C G Am F), Mode **Lock**. Do these in or
 | L12 | Pick a **Prog File**, Song Form **Step Down**, Repeats **1**. Play it through twice with the same keys. | The second time, the file's chords sound a whole step lower, and NOW / NEXT show the new names. | ☐ |
 | L13 | Save the project, load another, reload it. | Song Form and Repeats come back. | ☐ |
 | L14 | Pick a Prog File far down the list with the style on All (Trap 1, for example). | NOW and NEXT show that file's own chords. (Before 1.8, files after the 64th showed another file's names.) | ☐ |
+
+## M. FREE page: Free Play
+
+Load **Keys → Free Play** and open the **FREE** page. They work with any song; have its chart beside you.
+
+| # | Do | You should see | OK |
+|---|---|---|---|
+| M1 | Turn **Prog File** through its range. | Only songs are offered, then `Empty` and a number. Go back to your song. | ☐ |
+| M2 | Look at the page. | Section shows the song's first section and SONG BPM its tempo. The keys show that section's chords in the chart's order, each one once, then `-` on the rest. | ☐ |
+| M3 | Press your keyboard's lowest **C**. | It plays the section's first chord and the first key on the screen lights. If another chord plays, set **First Key** one octave up or down and try again. | ☐ |
+| M4 | Play the white keys from left to right. | Each plays the chord written on it, NOW names it, and that key lights. The `-` keys are silent. | ☐ |
+| M5 | Play them in any order, and the same one several times. | Always the chord on the key. Nothing moves on by itself. | ☐ |
+| M6 | Press some black keys. | Silent. | ☐ |
+| M7 | Turn **Section** to the next one. | The keys change straight away. A section with 7 chords or fewer shows the same chords again an octave up. | ☐ |
+| M8 | Keep turning Section past the last one. | It stays on the song's last section. | ☐ |
+| M9 | Look at PLAY. | NEXT **Free**, STEP **-**, PART shows the section. | ☐ |
+| M10 | Set the MPC's tempo to SONG BPM. On FEEL, try **Strum**, then **Arp**. | The chords roll or arpeggiate in time. | ☐ |
+| M11 | Set Mode to **Lock** on the FREE page. | The keys on the screen turn to `-`, and NEXT on PLAY shows the song's first chord: the song now plays in order. | ☐ |
+| M12 | Back to **Free**, a section other than the first. Save the project, load another, reload it. | The song, Free mode and the section come back. | ☐ |
 
 ## Reporting
 

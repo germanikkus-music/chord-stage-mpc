@@ -381,8 +381,8 @@ int main(int argc, char** argv)
         expectText("Blues: Progression 3", atSlot("Progression", 3, 100.0f), "Blues 12");
         expectText("Blues: no files", atSlot("Prog File", 1, 100.0f), "Empty 1");
         p.setText("Style", "Other");
-        expectText("Other: file 1", atSlot("Prog File", 1, 100.0f), "Gymnopedie No 1");
-        expectText("Other: file 2", atSlot("Prog File", 2, 100.0f), "Test Eb");
+        expectText("Other: file 1", atSlot("Prog File", 1, 100.0f), "Test Eb");
+        expectText("Other: songs aren't in it", atSlot("Prog File", 2, 100.0f), "Empty 2");
         expectText("Other: only None", atSlot("Progression", 1, 100.0f), "- 1");
         // Neo Soul Lock preset: Style Neo Soul & R&B, Progression 3, Lock
         p.setText("Prog File", "None");
@@ -605,6 +605,72 @@ int main(int argc, char** argv)
             p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data()); render(p, 0.1);
             expectText("project reload keeps the progression", p.display("Progression"), "Pop");
         }
+        p.setText("Mode", "Chords"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
+    }
+
+    std::printf("H6. Free Play: a song's own chords on the white keys, by section\n");
+    {
+        auto keysLine = [&p]() { std::string s; for (int i = 1; i <= 14; ++i) s += (i > 1 ? " " : "") + p.display(("Key " + std::to_string(i)).c_str()); return s; };
+        auto section = [&p](int i) { p.e->setParameter(p.e, p.idx("Section"), (float)i / 100.0f); render(p, 0.1); };
+        p.setText("Style", "Free Play"); p.setText("Mode", "Free"); p.e->setParameter(p.e, p.idx("Prog File"), 0.01f); render(p, 0.1);
+        expectText("only songs are offered", p.display("Prog File"), "Gymnopedie No 1");
+        p.e->setParameter(p.e, p.idx("Prog File"), 0.03f); render(p, 0.1);
+        expectText("and nothing else", p.display("Prog File"), "Empty 3");
+        gTold[p.idx("Section")] = p.e->getParameter(p.e, p.idx("Section")); const int was = gMoves[p.idx("Section")];
+        const int cellsWas = gMoves[p.idx("Key 1")];
+        p.e->setParameter(p.e, p.idx("Prog File"), 0.02f); render(p, 0.1);
+        expectText("the second song", p.display("Prog File"), "Song Test");
+        expectText("Section and the keys are redrawn", gMoves[p.idx("Section")] > was && gMoves[p.idx("Key 1")] > cellsWas ? "yes" : "no", "yes");
+        expectText("key from the song", p.display("Key") + " " + p.display("Scale"), "G Major");
+        expectText("tempo from the song", p.display("Song BPM"), "96");
+        expectText("first section", p.display("Section") + " " + p.display("Part") + " " + p.display("Step") + " " + p.display("Next"), "Verse Verse - Free");
+        expectText("9 chords in song order, each once", keysLine(), "G D/F# Em7 G/D Cmaj7 G/B Am7 D7sus4 D7 - - - - -");
+        chord(p, 48, {43, 59, 62, 67}, "first white key: G", "G > Free");
+        expectText("key 1 lights", p.display("Free Key"), "1");
+        chord(p, 60, {50, 57, 60, 62, 67}, "8th white key: D7sus4");
+        expectText("key 8 lights", p.display("Free Key"), "8");
+        chord(p, 50, {42, 57, 62, 66}, "2nd white key: D/F#");
+        chord(p, 50, {42, 57, 62, 66}, "again, as often as you like");
+        chord(p, 62, {50, 57, 60, 62, 66}, "9th: D7");
+        chord(p, 64, {}, "10th: nothing there, silent");
+        chord(p, 49, {}, "a black key is silent");
+        chord(p, 72, {43, 59, 62, 67}, "two octaves up: G again");
+        chord(p, 24, {43, 59, 62, 67}, "two octaves down: G again");
+        chord(p, 36, {50, 57, 60, 62, 67}, "one octave down: the 8th chord");
+        p.setText("First Key", "C4"); render(p, 0.1);
+        chord(p, 60, {43, 59, 62, 67}, "First Key C4: G is on C4");
+        p.setText("First Key", "C3"); render(p, 0.1);
+        section(1);
+        expectText("Chorus: 5 chords repeat every octave", p.display("Section") + ": " + keysLine(), "Chorus: C D Bm Em G - - C D Bm Em G - -");
+        chord(p, 48, {48, 60, 64, 67}, "Chorus key 1: C");
+        chord(p, 60, {48, 60, 64, 67}, "and an octave up");
+        chord(p, 53, {40, 64, 67, 71}, "Chorus key 4 (F): Em");
+        chord(p, 57, {}, "Chorus key 6: silent");
+        section(2);
+        expectText("a section with 15 chords fills the keys", p.display("Section") + ": " + keysLine(), "Long: C Dm Em F G Am Bdim C7 D7 E7 F7 G7 A7 B7");
+        chord(p, 72, {48, 60, 63, 67}, "the 15th is on the next key up: Cm");
+        chord(p, 47, {}, "nothing below the First Key");
+        section(9);
+        expectText("the dial stops at the last section", p.display("Section") + " " + std::to_string((int)std::lround(p.e->getParameter(p.e, p.idx("Section")) * 100)), "Long 2");
+        {
+            void* chunk = nullptr; const VstIntPtr n = p.d(effGetChunk, 0, 0, &chunk);
+            std::vector<char> saved((char*)chunk, (char*)chunk + n);
+            section(0); p.setText("Mode", "Chords");
+            p.d(effSetChunk, 0, (VstIntPtr)saved.size(), saved.data()); p.d(effMainsChanged, 0, 0); p.d(effMainsChanged, 0, 1); render(p, 0.1);
+            expectText("project keeps song and section", p.display("Prog File") + " " + p.display("Mode") + " " + p.display("Section"), "Song Test Free Long");
+        }
+        p.e->setParameter(p.e, p.idx("Prog File"), 0.01f); render(p, 0.1);
+        expectText("another song starts on its first section", p.display("Section") + " " + p.display("Song BPM"), "Intro 70");
+        p.setText("Mode", "Lock"); render(p, 0.1);
+        expectText("the same song in Lock, in order", keysLine().substr(0, 5) + " " + p.display("Part") + " " + p.display("Next"), "- - - - Gmaj7");
+        p.setText("Mode", "Free"); p.setText("Prog File", "None"); render(p, 0.1);
+        p.setText("Key", "C"); render(p, 0.1);
+        expectText("no song", p.display("Section") + " " + keysLine().substr(0, 5), "- - - -");
+        chord(p, 62, {50, 62, 65, 69}, "no song: every key plays its own chord (Dm)");
+        p.setText("Style", "All"); p.setText("Progression", "Blues 12"); render(p, 0.1);
+        expectText("works on a built-in progression", p.display("Section") + ": " + keysLine().substr(0, 14), "All: C7 F7 G7 - - -");
+        noteOn(50); render(p, 0.3); noteOff(50); render(p, 0.1);
+        expectText("its second chord on D", p.display("Now"), "F7");
         p.setText("Mode", "Chords"); p.setText("Progression", "None"); p.setText("Key", "C"); p.setText("Scale", "Major"); render(p, 0.1);
     }
 

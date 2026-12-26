@@ -7,7 +7,8 @@ The PLAY page in ui.json leaves its first two rows empty; this script puts there
     STEP  where you are in the progression  (parameter "Step")
     STYLE the preset's style                 (parameter "Style", small, in the NEXT panel)
     PART  the Song Form part you're in       (parameter "Part", small, in the NEXT panel)
-The SONG page gets PART and NEXT the same way, large, beside its two controls.
+The SONG page gets PART and NEXT the same way, large, beside its two controls. The FREE page gets
+NOW, PART and SONG BPM, and the chord of each white key on a drawn keyboard.
 Each is a Label of type "Value" bound to its parameter, so the MPC redraws it whenever the
 plugin reports the parameter changed.
 
@@ -64,7 +65,7 @@ def main():
         sys.exit("build/params.json is missing: run tools/build.py once first")
     params = json.load(open(params_path))["params"]
     handle = {p["name"]: "Parameter %d" % p["index"] for p in params}
-    for need in ("Now", "Next", "Step", "Restart", "Style", "Part", "Prog Chords", "File Chords"):
+    for need in ("Now", "Next", "Step", "Restart", "Style", "Part", "Prog Chords", "File Chords", "Song BPM", "Key 1", "Key 14"):
         if need not in handle:
             sys.exit("parameter %s not found in build/params.json" % need)
 
@@ -78,7 +79,7 @@ def main():
         tui = json.load(open(tui_path))
         # These two show names that depend on the Style: the skin must not replace the plugin's own text
         baked = {r["key"] for r in tui["pageData"].get("replacementStrings", [])}
-        for name in ("Progression", "Prog File"):
+        for name in ("Progression", "Prog File", "Section"):
             if handle[name] in baked:
                 sys.exit("%s has a fixed list of names in the skin; it must show the plugin's text" % name)
         play = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "PLAY")
@@ -116,6 +117,20 @@ def main():
             label("song step value", "Value", "450 214 200 50", 40, WHITE, param_handle=handle["Step"]),
             label("song next heading", "Name", "820 50 420 34", 26, ACCENT, "SemiBold", param_handle=handle["Next"], case="Upper Case"),
             label("song next value", "Value", "820 90 430 120", 100, ACCENT, "Bold", param_handle=handle["Next"]),
+        ]
+        # FREE: the chord you played, the song's tempo, and each white key's chord on the drawn keyboard
+        free = next(t for t in tui["pageData"]["tabs"] if t["tabName"] == "FREE")
+        kw = 1218 / 14.0
+        free["componentDefinition"]["componentsData"] += [
+            label("free now heading", "Name", "690 50 300 34", 26, MUTED, param_handle=handle["Now"], case="Upper Case"),
+            label("free now value", "Value", "690 84 540 130", 120, ACCENT, "Bold", param_handle=handle["Now"]),
+            label("free part heading", "Name", "690 236 80 34", 26, MUTED, param_handle=handle["Part"], case="Upper Case"),
+            label("free part value", "Value", "766 230 250 46", 38, WHITE, param_handle=handle["Part"]),
+            label("free bpm heading", "Name", "1010 236 130 34", 26, MUTED, param_handle=handle["Song BPM"], case="Upper Case"),
+            label("free bpm value", "Value", "1144 230 100 46", 38, WHITE, param_handle=handle["Song BPM"]),
+        ] + [
+            label("key %d" % (i + 1), "Value", "%d 536 %d 40" % (round(33 + i * kw), round(kw)), 28, WHITE, "SemiBold",
+                  "horizontallyCentred verticallyCentred", param_handle=handle["Key %d" % (i + 1)]) for i in range(14)
         ]
         for img in ("restart_on.png", "restart_off.png"):
             shutil.copy(os.path.join(PROJECT, "assets", img), os.path.join(tmp, img))

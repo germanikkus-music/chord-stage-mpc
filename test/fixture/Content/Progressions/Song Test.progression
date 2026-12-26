@@ -1,0 +1,379 @@
+{
+  "progression": {
+    "name": "Song Test",
+    "rootNote": "G",
+    "scale": "Major",
+    "recordingOctave": 1,
+    "chords": [
+      {
+        "name": "G",
+        "role": "Root",
+        "notes": [
+          43,
+          59,
+          62,
+          67
+        ],
+        "section": "Verse"
+      },
+      {
+        "name": "D/F#",
+        "role": "Normal",
+        "notes": [
+          42,
+          57,
+          62,
+          66
+        ]
+      },
+      {
+        "name": "Em7",
+        "role": "Normal",
+        "notes": [
+          40,
+          59,
+          62,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "G/D",
+        "role": "Normal",
+        "notes": [
+          50,
+          59,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "Cmaj7",
+        "role": "Normal",
+        "notes": [
+          48,
+          59,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "G/B",
+        "role": "Normal",
+        "notes": [
+          47,
+          59,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "Am7",
+        "role": "Normal",
+        "notes": [
+          45,
+          57,
+          60,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "D7sus4",
+        "role": "Normal",
+        "notes": [
+          50,
+          57,
+          60,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "D7",
+        "role": "Normal",
+        "notes": [
+          50,
+          57,
+          60,
+          62,
+          66
+        ]
+      },
+      {
+        "name": "G",
+        "role": "Normal",
+        "notes": [
+          43,
+          59,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "C",
+        "role": "Normal",
+        "notes": [
+          48,
+          60,
+          64,
+          67
+        ],
+        "section": "Chorus"
+      },
+      {
+        "name": "D",
+        "role": "Normal",
+        "notes": [
+          50,
+          62,
+          66,
+          69
+        ]
+      },
+      {
+        "name": "Bm",
+        "role": "Normal",
+        "notes": [
+          47,
+          62,
+          66,
+          71
+        ]
+      },
+      {
+        "name": "Em",
+        "role": "Normal",
+        "notes": [
+          40,
+          64,
+          67,
+          71
+        ]
+      },
+      {
+        "name": "C",
+        "role": "Normal",
+        "notes": [
+          48,
+          64,
+          67,
+          72
+        ]
+      },
+      {
+        "name": "D",
+        "role": "Normal",
+        "notes": [
+          50,
+          62,
+          66,
+          69
+        ]
+      },
+      {
+        "name": "G",
+        "role": "Normal",
+        "notes": [
+          43,
+          59,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "G",
+        "role": "Normal",
+        "notes": [
+          43,
+          59,
+          62,
+          67
+        ],
+        "section": "Verse"
+      },
+      {
+        "name": "D/F#",
+        "role": "Normal",
+        "notes": [
+          42,
+          57,
+          62,
+          66
+        ]
+      },
+      {
+        "name": "Em7",
+        "role": "Normal",
+        "notes": [
+          40,
+          59,
+          62,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "C",
+        "role": "Normal",
+        "notes": [
+          48,
+          60,
+          64,
+          67
+        ],
+        "section": "Long"
+      },
+      {
+        "name": "Dm",
+        "role": "Normal",
+        "notes": [
+          50,
+          62,
+          65,
+          69
+        ]
+      },
+      {
+        "name": "Em",
+        "role": "Normal",
+        "notes": [
+          40,
+          59,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "F",
+        "role": "Normal",
+        "notes": [
+          41,
+          57,
+          60,
+          65
+        ]
+      },
+      {
+        "name": "G",
+        "role": "Normal",
+        "notes": [
+          43,
+          59,
+          62,
+          67
+        ]
+      },
+      {
+        "name": "Am",
+        "role": "Normal",
+        "notes": [
+          45,
+          60,
+          64,
+          69
+        ]
+      },
+      {
+        "name": "Bdim",
+        "role": "Normal",
+        "notes": [
+          47,
+          59,
+          62,
+          65
+        ]
+      },
+      {
+        "name": "C7",
+        "role": "Normal",
+        "notes": [
+          48,
+          58,
+          60,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "D7",
+        "role": "Normal",
+        "notes": [
+          50,
+          57,
+          60,
+          62,
+          66
+        ]
+      },
+      {
+        "name": "E7",
+        "role": "Normal",
+        "notes": [
+          40,
+          56,
+          59,
+          62,
+          64
+        ]
+      },
+      {
+        "name": "F7",
+        "role": "Normal",
+        "notes": [
+          41,
+          57,
+          60,
+          63,
+          65
+        ]
+      },
+      {
+        "name": "G7",
+        "role": "Normal",
+        "notes": [
+          43,
+          59,
+          62,
+          65,
+          67
+        ]
+      },
+      {
+        "name": "A7",
+        "role": "Normal",
+        "notes": [
+          45,
+          57,
+          61,
+          64,
+          67
+        ]
+      },
+      {
+        "name": "B7",
+        "role": "Normal",
+        "notes": [
+          47,
+          57,
+          59,
+          63,
+          66
+        ]
+      },
+      {
+        "name": "Cm",
+        "role": "Normal",
+        "notes": [
+          48,
+          60,
+          63,
+          67
+        ]
+      }
+    ],
+    "chordStage": {
+      "bpm": 96
+    }
+  }
+}

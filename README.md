@@ -6,6 +6,7 @@ The MPC version of [Chord Stage](https://germanikkus-music.github.io/chord-stage
 - **One key = one chord.** Each key plays the diatonic triad (or 7th) on its scale degree.
 - **Progressions.** Pick one of 15 built-in progressions, filtered by the preset's style (Neo Soul & R&B, Lo-fi & Hip Hop, Trap & Minor…). The actual chords (`I V vi IV`) show under the name. **Sloppy** mode plays the progression's exact chord when you land near the next chord's root. **Lock** mode makes only that root key sound; every other key stays silent.
 - **Song Form.** Plays the progression as a song: 1–8 repeats, then a step down or up, a double half-step lift, up a 4th, a bridge, or all of it (**Full Song**). In Lock, a recorded part can repeat the same keys and the chords change key.
+- **Free Play.** Puts a song's own chords on the white keys, in song order, one section (Verse, Chorus…) at a time. Play them in any order; the screen shows which key plays which chord.
 - **Smooth voicing.** Each chord takes the inversion closest to the last one, like the web app's voice leading.
 - **Strum and Arp** follow the MPC tempo. While the transport plays, arp steps land on the MPC's grid.
 - **Bass zone** on the far left (single notes, octaves or root + 5th), kept in key.
@@ -34,6 +35,7 @@ The plugin is an instrument, so it plays its own sound. Plugins on the MPC can't
 |---|---|---|
 | **PLAY** | Big NEXT chord (with the preset's STYLE and the Song Form PART under it), with NOW, STEP and a **Restart** button beside it | Step · Progression · Prog File · Mode / Key · Scale · 7ths · Smooth |
 | **SONG** | Song Form, with PART, STEP and NEXT beside it | Repeats, and a picture of the form |
+| **FREE** | Section · First Key, with NOW, PART and the song's BPM beside them | Prog File · Mode, and a keyboard with each key's chord |
 | **CHORDS** | Split · Upper · Root Bass · Chord Oct | Bass Split · Bass Style · Bass Sound · Bass Level |
 | **FEEL** | Strum · Strum Dir · Arp · Arp Rate | Arp Oct · Arp Gate · Arp Latch · Vel Sens |
 | **SOUND** | Sound · Tone · Chorus · Volume | Attack · Decay · Sustain · Release |
@@ -76,12 +78,32 @@ python3 tools/midi2progression.py ~/MPC/Splice_Genre_Progressions --out converte
 - **Key:** taken from the file name (`Trap 1 - A minor.mid` becomes `Trap 1` in A minor), or guessed from the notes; set it with `--key "A minor"`.
 - **Check it:** `--show` prints each file's chords so you can check them before copying the files to the card.
 
+### Song charts → Free Play songs
+
+`tools/chart2progression.py` turns the chords of a chart, typed as text with named sections, into a song file:
+
+```
+title: My Song
+key: D minor
+tempo: 96
+[Verse] Gm Am7 Dm/C Dm/B
+[Chorus] Bbmaj7 Bb6 Am7 Dm
+```
+
+```bash
+python3 tools/chart2progression.py my-song.txt
+```
+
+- **Voicings:** the slash or root note goes in the bass, and the other notes move as little as possible from chord to chord.
+- **Tempo:** a number is used as it is. Words ("Fast Rock Beat") become an estimated BPM, and the script says so. It is saved as `chordStage.bpm`, which the web app uses to set its Beat; the plugin shows it as **SONG BPM**, because a plugin can't change the MPC's tempo.
+- **A file is a song** when its chords have `section` names. Keep songs from published sheet music out of the repo.
+
 ### Presets and the Sounds tile
 
 Chord Stage has a tile in the MPC's **Sounds → Plugins** grid and an icon on the **Track Edit** button, like the MPC's own instruments. The art is drawn by `skin/make_tile_art.py`, and the SDK's `make_tile.py` turns it into `browser_images/`.
 
-Its 18 presets are MPC preset files (`Presets/*.xpl`), made at build time from `presets/presets.json`, in three folders:
-- **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ, Lo-fi Keys, Trap Bells, Reggaeton Keys, Other Music
+Its 19 presets are MPC preset files (`Presets/*.xpl`), made at build time from `presets/presets.json`, in three folders:
+- **Keys:** EP Chords (the default), Sloppy Pop, Neo Soul Lock, Blues Lock, Soft Piano, Wurli Soul, Bell Ballad, Gospel Organ, Lo-fi Keys, Trap Bells, Reggaeton Keys, Other Music, Free Play
 - **Pads:** Pad Arp, Minor Pad, Syn Pad Lock, Strings Strum
 - **Synth:** Synth Keys Arp, House Stabs
 
@@ -139,7 +161,7 @@ That builds `VST/chord-stage-arm32.so` and `VST/chord-stage-arm64.so` into `buil
 test/run.sh
 ```
 
-`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. 190 checks in all.
+`test/run.sh` plays a scripted performance and writes `build/script.wav`. It covers Chords, Sloppy and Lock modes, Smooth voicing, the bass zone, strum timing, and arp steps on the grid while the transport plays. It also loads progression files from `test/fixture/Content/Progressions`, a stand-in for the card. It checks every chord's pitches in the audio and the Now / Next text, and plays every sound to check its level (`build/sounds.wav` is a demo of all nine), It also checks that each Style offers the right progressions and files. It plays every kind of Song Form too. It plays Free Play songs section by section. 228 checks in all.
 
 ## Honest notes
 

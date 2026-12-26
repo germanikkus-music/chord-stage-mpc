@@ -173,12 +173,13 @@ struct Key
 // A plain numeral that matches the key's own triad follows the 7ths switch.
 // ---------------------------------------------------------------------------
 // Styles: a preset's Style decides which progressions and progression files the PLAY page's
-// Progression and Prog File dials offer. All = everything; Other = files that fit no style.
+// Progression and Prog File dials offer. All = everything; Other = files that fit no style;
+// Free Play = songs (files whose chords are in named sections, see ProgFile::song).
 // Order is permanent (saved in projects and presets): add new styles at the end.
-enum StyleId { stAll = 0, stPop, stSoul, stBlues, stLofi, stTrap, stHouse, stLatin, stOther, kNumStyles };
+enum StyleId { stAll = 0, stPop, stSoul, stBlues, stLofi, stTrap, stHouse, stLatin, stOther, stSongs, kNumStyles };
 static const char* const kStyleNames[kNumStyles] = {
     "All", "Pop", "Neo Soul & R&B", "Blues & Gospel", "Lo-fi & Hip Hop", "Trap & Minor", "House & EDM",
-    "Reggaeton & Latin", "Other"};
+    "Reggaeton & Latin", "Other", "Free Play"};
 constexpr unsigned S(int s) { return 1u << s; }
 
 struct ProgPreset { const char* name; const char* text; unsigned styles; };
@@ -357,6 +358,30 @@ inline FormSpot formSpot(int form, int repeats, int mainLen, int pos)
 
 // Common next moves by degree (strongest first), for the "Next" hint without a progression
 static const int kNextDegree[7] = {3, 4, 5, 4, 0, 3, 0};
+
+// ---------------------------------------------------------------------------
+// Free Play: a section's chords on the white keys, in song order. Up to 7 chords repeat every
+// octave and up to 14 every two octaves, counted from the First Key; more run on up the keyboard.
+// ---------------------------------------------------------------------------
+constexpr int kFreeCells = 14;        // white keys drawn on the FREE page (two octaves)
+inline int whiteIndex(int note)       // C D E F G A B = 0..6, black keys -1
+{
+    static const int w[12] = {0,-1,1,-1,2,3,-1,4,-1,5,-1,6};
+    return w[mod12(note)];
+}
+// White keys from firstKey (a C) up to note; negative below it. Only for white keys.
+inline int whitesFrom(int firstKey, int note)
+{
+    const int d = note - firstKey, oct = d >= 0 ? d / 12 : -((11 - d) / 12);
+    return oct * 7 + whiteIndex(note);
+}
+// The place in the section's chord list that white key w plays, or -1
+inline int freeSlot(int w, int numChords)
+{
+    if (numChords <= 7) w = ((w % 7) + 7) % 7;
+    else if (numChords <= kFreeCells) w = ((w % kFreeCells) + kFreeCells) % kFreeCells;
+    return (w >= 0 && w < numChords) ? w : -1;
+}
 
 // ---------------------------------------------------------------------------
 // Voicing

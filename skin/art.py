@@ -5,10 +5,12 @@
 
 Look: a violet stage, the same as the Sounds tile. Spotlight glows, panels under the Q-Link groups, violet
 line art that glows.
-  page_play.png, page_song.png, page_chords.png, page_feel.png, page_sound.png   1280 x 628 page backgrounds
+  page_play.png, page_song.png, page_free.png, page_chords.png, page_feel.png, page_sound.png   1280 x 628 page backgrounds
   sound_strip.png   9 frames, one per Sound: a drawing of the instrument with its name (SOUND page)
   arp_strip.png     5 frames, one per Arp setting: the notes it plays, as dots on a grid (FEEL page)
   form_strip.png    7 frames, one per Song Form: its parts in order (SONG page)
+  free_keys.png     two octaves of keys (FREE page)
+  free_strip.png    15 frames: the lower part of those keys, none or one lit
   zones.png         the keyboard map: bass zone, chord zone, upper zone (CHORDS page)
 """
 
@@ -81,6 +83,13 @@ def pages():
     c.panel((342, 35, 919, 278), radius=18, fill="cc160e30", outline="889b63ff", width=1.5, shadow=10)
     display_frame(c, (ZONES_X - 6, ROWS34_Y - 10, ZONES_W + 12, ROWS34_H + 20))
     c.save(os.path.join(OUT, "page_song.png"))
+
+    # FREE: four controls in columns 1-2, the NOW / BPM display beside them, the keyboard below
+    c = page_base()
+    group_panels(c, (0, 1), cols=(0, 1))
+    c.panel((662, 35, 599, 278), radius=18, fill="cc160e30", outline="889b63ff", width=1.5, shadow=10)
+    display_frame(c, (ZONES_X - 6, ROWS34_Y - 10, ZONES_W + 12, ROWS34_H + 20))
+    c.save(os.path.join(OUT, "page_free.png"))
 
     for name in ("chords", "feel", "sound"):
         c = page_base()
@@ -335,6 +344,24 @@ def form_strip():
     A.film_strip(frames, os.path.join(OUT, "form_strip.png"))
 
 
+# ---- Free Play: two octaves of white keys, the one just played lit ---------------------------------------------
+FREE_TOP = 156
+
+
+def free_strip():
+    n = 14                                 # kFreeCells in src/theory.h; frame 0 = none lit, frame k = key k
+    frames = []
+    for lit in range(n + 1):
+        c = frame_canvas(ZONES_W, ROWS34_H)
+        keys(c, 10, 12, ZONES_W - 20, ROWS34_H - 24, n, lit=(lit - 1,), lit_colour=PINK)
+        img = c.image()
+        if lit == 0:
+            img.save(os.path.join(OUT, "free_keys.png"))
+        top = round(img.height * FREE_TOP / ROWS34_H)     # only the part below the black keys lights up:
+        frames.append(img.crop((0, top, img.width, img.height)))   # a full-height strip would take 19 MB on the MPC
+    A.film_strip(frames, os.path.join(OUT, "free_strip.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     pages()
@@ -342,6 +369,7 @@ if __name__ == "__main__":
     arp_strip()
     zones()
     form_strip()
+    free_strip()
     restart_button(False)
     restart_button(True)
     for f in sorted(os.listdir(OUT)):

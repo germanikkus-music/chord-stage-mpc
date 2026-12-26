@@ -11,6 +11,7 @@
 //          Chords  one key = one chord: the diatonic triad / 7th on that key's degree
 //          Sloppy  a key near the next chord of the Progression plays that exact chord
 //          Lock    only the next chord's root key plays (that chord); every other key is silent
+//          Free    the white keys play the different chords of the song's Section, in song order
 //     -> voicing: Smooth (voice leading, like the web app) or root position, + root bass
 //     -> Strum (notes rolled at a tempo-synced spacing) or Arp (tempo-synced, follows the
 //        MPC grid while the transport plays)
@@ -47,7 +48,7 @@ enum P
     kVolume = 0,   // master volume, dB (parameter 0: harmless when the MPC nudges it)
     kKey,          // C..B
     kScale,        // Major, Minor, ...
-    kMode,         // Chords / Sloppy / Lock
+    kMode,         // Chords / Sloppy / Lock / Free
     kProg,         // built-in progression: 0 = None, n = the n-th one of the Style (see progsByStyle_)
     kStep,         // progression position (turn it to jump; it follows as you play)
     kNowNext,      // read-only display: "Now > Next" chord names
@@ -83,7 +84,12 @@ enum P
     kPart,         // read-only display: the Song Form part you're in
     kProgChords,   // read-only display: the built-in progression's chords as numerals ("I V vi IV")
     kFileChords,   // read-only display: the progression file's chords by name
-    kNumParams
+    kSection,      // Free mode: which section of the song the white keys play
+    kFirstKey,     // Free mode: the C that plays the section's first chord
+    kFreeKey,      // read-only display: the white key you just played, 1..14 (lights it on the FREE page)
+    kSongBpm,      // read-only display: the song's tempo, from its file
+    kCell1,        // read-only displays: the chord on each of the 14 white keys
+    kNumParams = kCell1 + kFreeCells
 };
 
 static float strumBeats(int idx)                         // Off, 1/128, 1/64, 1/32T, 1/32, 1/16T, 1/16
@@ -117,7 +123,7 @@ public:
         addParam(floatParam("volume", "Volume", -40.0f, 6.0f, -6.0f, "dB", 1));
         addParam(choiceParam("key", "Key", keys, 0));
         addParam(choiceParam("scale", "Scale", scales, 0));
-        addParam(choiceParam("mode", "Mode", {"Chords", "Sloppy", "Lock"}, 0));
+        addParam(choiceParam("mode", "Mode", {"Chords", "Sloppy", "Lock", "Free"}, 0));
         // A plain 0..100 slider like Prog File, not a choice or a short int range: the names depend on the
         // Style, and the build tools bake a list of names into the skin for anything with few steps (1.7.0
         // showed "Doo-Wop" for the Blues & Gospel style's "Gospel"). Projects save the plain number.
@@ -168,6 +174,17 @@ public:
         Param pc = intParam("progchords", "Prog Chords", 0, 1000, 0); pc.automatable = false; addParam(pc);
         Param fc = intParam("filechords", "File Chords", 0, 1000, 0); fc.automatable = false; addParam(fc);
 
+        // Section names depend on the file, so this is a plain slider like Progression and Prog File
+        addParam(floatParam("section", "Section", 0.0f, 100.0f, 0.0f, "", 0));
+        addParam(choiceParam("firstkey", "First Key", {"C1", "C2", "C3", "C4", "C5"}, 2));
+        Param fk = intParam("freekey", "Free Key", 0, kFreeCells, 0); fk.automatable = false; addParam(fk);
+        Param sb = intParam("songbpm", "Song BPM", 0, 1000, 0); sb.automatable = false; addParam(sb);
+        for (int i = 1; i <= kFreeCells; ++i)
+        {
+            const std::string n = std::to_string(i);
+            Param c = intParam(("cell" + n).c_str(), ("Key " + n).c_str(), 0, 1000, 0); c.automatable = false; addParam(c);
+        }
+
         files_ = loadProgFiles();
         for (int st = 0; st < kNumStyles; ++st)
         {
@@ -175,10 +192,19 @@ public:
             for (int i = 1; i < kNumProgPresets; ++i)
                 if (st == stAll || (kProgPresets[i].styles & S(st))) progsByStyle_[st].push_back(i);
             for (int i = 0; i < (int)files_.size(); ++i)
-                if (st == stAll || (fileStyles(files_[(size_t)i].title) & S(st))) filesByStyle_[st].push_back(i);
+                if (st == stAll || (stylesOf(files_[(size_t)i]) & S(st))) filesByStyle_[st].push_back(i);
         }
 
-        for (int i = 0; i < kNumProgPresets; ++i) progs_[i] = parseProgression(kProgPresets[i].text);
+        for (int i = 0; i < kNumProgPresets; ++i)
+        {
+            progs_[i] = parseProgression(kProgPresets[i].text);
+            for (int s = 0; s < progs_[i].n; ++s)   // its different chords, for Free mode
+            {
+                bool have = false;
+                for (int j : progFree_[i]) if (progs_[i].steps[j].rel == progs_[i].steps[s].rel && progs_[i].steps[j].q == progs_[i].steps[s].q) have = true;
+                if (!have) progFree_[i].push_back(s);
+            }
+        }
         mpc::dsp::WavetableSine warm; (void)warm;   // builds the shared sine table off the audio thread
 
         // Presets are MPC preset files (presets/presets.json -> Presets/*.xpl), not built-in programs
@@ -190,7 +216,7 @@ public:
         i.name = "Chord Stage";
         i.vendor = "Germanikkus";
         i.uniqueId = MPC_FOURCC('G','w','z','6');
-        i.version = 1910;
+        i.version = 2000;
         i.isInstrument = true;
         i.numInputs = 0;
         i.numOutputs = 2;
@@ -207,6 +233,7 @@ public:
         prevUpper_.count = 0; toStart();
         lastStepSeen_ = getInt(kStep);
         cacheKey_ = -1; cacheProg_ = -1; cacheFile_ = -2; justReset_ = true;
+        freeKey_ = 0;
         displayDirty_ = true;
         quietPublish_ = true;   // after a load/resume the host re-reads every value text itself
     }
@@ -218,9 +245,32 @@ public:
             Key k; k.root = keyA_.load(std::memory_order_relaxed); k.scale = scaleA_.load(std::memory_order_relaxed);
             const Chord now = Chord::unpack(nowA_.load(std::memory_order_relaxed));
             const Chord next = Chord::unpack(nextA_.load(std::memory_order_relaxed));
-            out = chordName(k, now) + " > " + chordName(k, next);
+            out = chordName(k, now) + " > " + (getInt(kMode) == 3 && freeList() ? std::string("Free") : chordName(k, next));
             return true;
         }
+        if (index >= kCell1 && index < kCell1 + kFreeCells)
+        {
+            const std::vector<int>* list = getInt(kMode) == 3 ? freeList() : nullptr;
+            const int slot = list ? freeSlot(index - kCell1, (int)list->size()) : -1;
+            if (slot < 0) { out = "-"; return true; }
+            const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+            if (f >= 0) out = files_[(size_t)f].chords[(size_t)(*list)[(size_t)slot]].name;
+            else
+            {
+                Key k; k.root = keyA_.load(std::memory_order_relaxed); k.scale = scaleA_.load(std::memory_order_relaxed);
+                out = k.name(stepChord(progs_[progNow()].steps[(*list)[(size_t)slot]], k, getBool(kSevenths)));
+            }
+            if (out.size() > 9) out = out.substr(0, 8) + "..";   // a key is narrow; NOW shows the whole name
+            return true;
+        }
+        if (index == kSection) { out = sectionName(); return true; }
+        if (index == kSongBpm)
+        {
+            const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+            out = f >= 0 && files_[(size_t)f].bpm > 0 ? std::to_string(files_[(size_t)f].bpm) : std::string("-");
+            return true;
+        }
+        if (index == kNext && getInt(kMode) == 3 && freeList()) { out = "Free"; return true; }   // any chord can come next
         if (index == kNow || index == kNext)
         {
             Key k; k.root = keyA_.load(std::memory_order_relaxed); k.scale = scaleA_.load(std::memory_order_relaxed);
@@ -241,6 +291,7 @@ public:
             out = f >= 0 ? chordLine(names) : std::string("-");
             return true;
         }
+        if (index == kPart && getInt(kMode) == 3 && freeList()) { out = sectionName(); return true; }
         if (index == kPart)
         {
             const uint32_t v = partA_.load(std::memory_order_relaxed);   // see publishDisplay
@@ -358,6 +409,11 @@ private:
                 notifyHostParameterChanged(kKey); notifyHostParameterChanged(kScale);
                 key_.root = f.keyRoot; key_.scale = f.scale;
             }
+            if (!justReset_ && std::lround(get(kSection)) != 0)   // another song starts on its first section
+            {
+                values_[kSection]->store(0.0f, std::memory_order_relaxed);
+                notifyHostParameterChanged(kSection);
+            }
             cacheFile_ = file; cacheProg_ = -1;   // forces the reset below
         }
         justReset_ = false;
@@ -400,6 +456,21 @@ private:
             }
         }
         if (progNow() != shownProg_) displayDirty_ = true;   // the dial can turn while a file is what plays
+        // Free mode. The Section dial stops at the song's last section
+        const int last = numSections() - 1;
+        if (std::lround(get(kSection)) > (last > 0 ? last : 0))
+        {
+            values_[kSection]->store(param(kSection).toNormalised((float)(last > 0 ? last : 0)), std::memory_order_relaxed);
+            notifyHostParameterChanged(kSection);
+        }
+        free_ = getInt(kMode) == 3 ? freeList() : nullptr;
+        if (free_ != cacheFree_ || file != cacheFreeFile_ || key_.root != cacheFreeKey_ || key_.scale != cacheFreeScale_ || getBool(kSevenths) != cacheFreeSev_)
+        {
+            if (free_ != cacheFree_) freeKey_ = 0;
+            if (free_) nowShift_ = 0;
+            cacheFree_ = free_; cacheFreeFile_ = file; cacheFreeKey_ = key_.root; cacheFreeScale_ = key_.scale; cacheFreeSev_ = getBool(kSevenths);
+            freeMoved_ = true; displayDirty_ = true;
+        }
         const bool sev = getBool(kSevenths);
         if (sev != cacheSev_) { cacheSev_ = sev; displayDirty_ = true; }
 
@@ -444,6 +515,31 @@ private:
             cur.clear();
             if (!*s) return w;
         }
+    }
+    static unsigned stylesOf(const ProgFile& f)
+    {
+        const unsigned m = fileStyles(f.title);
+        return f.song ? (m & ~S(stOther)) | S(stSongs) : m;   // a song fits the Free Play preset, so it isn't Other
+    }
+    // Free mode's song: the file, or else the built-in progression (one section, "All")
+    int numSections() const
+    {
+        const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+        return f >= 0 ? (int)files_[(size_t)f].sections.size() : progNow() > 0 ? 1 : 0;
+    }
+    int sectionNow() const { const int n = numSections(); return mpc::clamp((int)std::lround(get(kSection)), 0, n > 0 ? n - 1 : 0); }
+    std::string sectionName() const
+    {
+        const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+        if (f >= 0) return files_[(size_t)f].sections[(size_t)sectionNow()].name;
+        return progNow() > 0 ? "All" : "-";
+    }
+    // The section's different chords as steps of the file / progression; null when there is neither
+    const std::vector<int>* freeList() const
+    {
+        const int f = fileFor(styleNow(), (int)std::lround(get(kFile)));
+        if (f >= 0) return &files_[(size_t)f].sections[(size_t)sectionNow()].steps;
+        return progNow() > 0 ? &progFree_[progNow()] : nullptr;
     }
     int styleNow() const { return mpc::clamp(getInt(kStyle), 0, kNumStyles - 1); }
     // The file (index into files_) at Prog File position i of a style, or -1 for None / past the end
@@ -517,6 +613,16 @@ private:
         // F major) can't be reached by snapping, because the keys around them are in the key.
         auto near = [note](const Chord& c) { const int d = mod12(note - c.rootPc); return d == 1 || d == 11; };
 
+        if (mode == 3 && free_)   // Free: any chord of the section, in any order; black keys are silent
+        {
+            if (whiteIndex(note) < 0) return;
+            const int w = whitesFrom(24 + 12 * getInt(kFirstKey), note), slot = freeSlot(w, (int)free_->size());
+            if (slot < 0) return;
+            const Chord c = mainChord((*free_)[(size_t)slot], sev, &exact);
+            freeKey_ = ((w % kFreeCells) + kFreeCells) % kFreeCells + 1;
+            playChord(c, note, amp, &exact);
+            return;
+        }
         if (mode == 2 && len > 0)   // Lock
         {
             const Chord c = progChord(progPos_, sev, &exact);
@@ -593,18 +699,23 @@ private:
         if (exact) exact->count = 0;
         const FormSpot s = spot(i);
         if (s.bridge) return key_.diatonic(bridgeDegree(key_, s.idx), sev);
+        return mainChord(s.idx, sev, exact, s.shift);
+    }
+    // Chord idx of the progression or file itself, moved by shift half steps
+    Chord mainChord(int idx, bool sev, Notes* exact, int shift = 0) const
+    {
         if (file_)
         {
-            const FileChord& fc = file_->chords[(size_t)s.idx];
+            const FileChord& fc = file_->chords[(size_t)idx];
             Chord c = fc.chord;
-            c.rootPc = (int8_t)mod12(c.rootPc + s.shift); c.shift = (int8_t)s.shift;
-            c.fileRef = (int16_t)((cacheFile_ << 8) | s.idx);
-            if (exact) for (int k = 0; k < fc.count; ++k) exact->push(fc.notes[k] + s.shift);
+            c.rootPc = (int8_t)mod12(c.rootPc + shift); c.shift = (int8_t)shift;
+            c.fileRef = (int16_t)((cacheFile_ << 8) | idx);
+            if (exact) for (int k = 0; k < fc.count; ++k) exact->push(fc.notes[k] + shift);
             return c;
         }
-        const Key k = shifted(s.shift);
-        Chord c = stepChord(prog_->steps[s.idx], k, sev);
-        if (s.shift != 0) { c.shift = (int8_t)s.shift; spellIn(c, k); }
+        const Key k = shifted(shift);
+        Chord c = stepChord(prog_->steps[idx], k, sev);
+        if (shift != 0) { c.shift = (int8_t)shift; spellIn(c, k); }
         return c;
     }
 
@@ -809,11 +920,20 @@ private:
         Chord next;
         if (progLen() > 0) next = progChord(progPos_, sev, nullptr);
         else if (lastDegree_ >= 0) next = key_.diatonic(kNextDegree[lastDegree_], sev);
-        const FormSpot sp = spot(progPos_);   // STEP counts inside the part; PART says which one
+        FormSpot sp = spot(progPos_);   // STEP counts inside the part; PART says which one
+        if (free_) sp.len = 0;          // Free mode has no steps: STEP shows "-"
         const uint32_t part = (form_ == 0 || progLen() <= 0) ? 0u
             : (1u << 31) | (sp.bridge ? 1u << 30 : 0u) | (uint32_t)sp.pass | ((uint32_t)sp.passes << 4) | ((uint32_t)(sp.shift + 16) << 8);
         const bool changed = keyA_.load() != key_.root || scaleA_.load() != key_.scale || nowA_.load() != nowChord_.pack()
-                          || nextA_.load() != next.pack() || lenA_.load() != sp.len || posA_.load() != sp.idx || partA_.load() != part || shownProg_ != progNow() || shownFile_ != cacheFile_;
+                          || nextA_.load() != next.pack() || lenA_.load() != sp.len || posA_.load() != sp.idx || partA_.load() != part || shownProg_ != progNow() || shownFile_ != cacheFile_ || freeMoved_
+                          || shownKey_ != freeKey_;
+        const bool cells = freeMoved_, lit = shownKey_ != freeKey_;
+        freeMoved_ = false; shownKey_ = freeKey_;
+        if (lit)
+        {
+            values_[kFreeKey]->store(param(kFreeKey).toNormalised((float)freeKey_), std::memory_order_relaxed);
+            if (!quietPublish_) notifyHostParameterChanged(kFreeKey);
+        }
         shownProg_ = progNow(); shownFile_ = cacheFile_;
         keyA_.store(key_.root); scaleA_.store(key_.scale);
         nowA_.store(nowChord_.pack()); nextA_.store(next.pack());
@@ -827,6 +947,18 @@ private:
         {
             values_[d]->store(param(d).toNormalised((float)nowNextCounter_), std::memory_order_relaxed);
             notifyHostParameterChanged(d);
+        }
+        if (cells)   // the keys show other chords
+        {
+            for (int d = kSongBpm; d < kCell1 + kFreeCells; ++d)
+            {
+                values_[d]->store(param(d).toNormalised((float)nowNextCounter_), std::memory_order_relaxed);
+                notifyHostParameterChanged(d);
+            }
+            // The first section of another song is the same value: go a fifth off, like STEP below
+            sectionNudge_ = !sectionNudge_;
+            values_[kSection]->store(param(kSection).toNormalised((float)sectionNow() + (sectionNudge_ ? 0.2f : 0.0f)), std::memory_order_relaxed);
+            notifyHostParameterChanged(kSection);
         }
         if ((stepMoved_ && progLen() > 0) || sp.len != shownLen_)   // a new length redraws "1/4" as "1/3" too
         {
@@ -850,6 +982,11 @@ private:
     std::vector<ProgFile> files_;            // loaded once in the constructor, read-only afterwards
     std::vector<int> progsByStyle_[kNumStyles];   // per Style: kProgPresets indexes, None first (constructor only)
     std::vector<int> filesByStyle_[kNumStyles];   // per Style: files_ indexes
+    std::vector<int> progFree_[kNumProgPresets];  // per built-in progression: its different chords (constructor only)
+    const std::vector<int>* free_ = nullptr;      // Free mode's chords right now, null in the other modes
+    const std::vector<int>* cacheFree_ = nullptr;
+    int cacheFreeFile_ = -2, cacheFreeKey_ = -1, cacheFreeScale_ = -1; bool cacheFreeSev_ = false;
+    int freeKey_ = 0, shownKey_ = 0; bool freeMoved_ = false, sectionNudge_ = false;
     const ProgFile* file_ = nullptr;
     int cacheFile_ = -2; bool justReset_ = true;
     Key key_;
